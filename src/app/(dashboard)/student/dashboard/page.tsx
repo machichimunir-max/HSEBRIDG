@@ -14,6 +14,7 @@ export default async function StudentDashboardPage() {
   const enrollments = await prisma.enrollment.findMany({
     where: { userId: user.userId, isActive: true },
     include: {
+      session: true,
       course: {
         include: {
           modules: {
@@ -63,7 +64,21 @@ export default async function StudentDashboardPage() {
     const total = lessons.length;
     const finished = lessons.filter((lesson) => progressByLessonId.get(lesson.id)?.isCompleted).length;
     const percent = total > 0 ? Math.round((finished / total) * 100) : 0;
-    return { ...enrollment.course, progressPercent: percent };
+    return {
+      ...enrollment.course,
+      price: enrollment.course.price ? Number(enrollment.course.price) : null,
+      progressPercent: percent,
+      attendanceMode: enrollment.attendanceMode,
+      session: enrollment.session
+        ? {
+            startDate: enrollment.session.startDate.toISOString(),
+            endDate: enrollment.session.endDate.toISOString(),
+            city: enrollment.session.city,
+            address: enrollment.session.address,
+            meetingLink: enrollment.session.meetingLink,
+          }
+        : null,
+    };
   });
 
   const overallProgress = dashboardCourses.length > 0
@@ -87,6 +102,7 @@ export default async function StudentDashboardPage() {
           }
         },
         lastWatchedAt: recentLesson.lastWatchedAt?.toISOString() || new Date().toISOString(),
+        lastWatchedAtFormatted: formatDate(recentLesson.lastWatchedAt),
       } : null}
     />
   );

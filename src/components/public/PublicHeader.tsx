@@ -16,8 +16,22 @@ export function PublicHeader() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState<{ email: string; role: string } | null>(null);
   const [loading, setLoading] = useState(true);
+  const [cartCount, setCartCount] = useState(0);
+  const [publishedSections, setPublishedSections] = useState<Array<{ slug: string; titleFr: string; titleAr: string; href: string }>>([]);
 
   useEffect(() => {
+    fetch("/api/public/homepage")
+      .then((response) => response.ok ? response.json() : null)
+      .then((data) => {
+        if (data?.sections) setPublishedSections(data.sections);
+      })
+      .catch(() => {});
+    fetch("/api/cart")
+      .then((response) => response.ok ? response.json() : null)
+      .then((cart) => {
+        if (cart) setCartCount(cart.items.reduce((sum: number, item: { quantity: number }) => sum + item.quantity, 0));
+      })
+      .catch(() => {});
     async function checkAuth() {
       try {
         const response = await fetch("/api/auth/me");
@@ -45,13 +59,24 @@ export function PublicHeader() {
     }
   };
 
-  const navLinks = [
+  const fallbackNavLinks = [
     { href: "/formations", label: t.navigation.formations },
     { href: "/boutique", label: t.navigation.boutique },
     { href: "/recrutement", label: t.navigation.recrutement },
     { href: "/a-propos", label: t.navigation.about },
     { href: "/contact", label: t.navigation.contact },
   ];
+  const dynamicNavLinks = publishedSections
+    .filter((section) => [
+      "particuliers-formations-hse",
+      "particuliers-boutique",
+      "entreprises-recrutement",
+    ].includes(section.slug))
+    .map((section) => ({
+      href: section.href,
+      label: isRtl ? section.titleAr : section.titleFr,
+    }));
+  const navLinks = dynamicNavLinks.length > 0 ? dynamicNavLinks : fallbackNavLinks;
 
   return (
     <>
@@ -90,6 +115,12 @@ export function PublicHeader() {
 
           {/* Right Actions */}
           <div className="flex items-center gap-3 sm:gap-4">
+            <Link href="/panier" className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#073022] text-[#073022]" aria-label="Panier" data-testid="header-cart">
+              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2 4h12M10 21a1 1 0 100-2 1 1 0 000 2zm7 0a1 1 0 100-2 1 1 0 000 2z" />
+              </svg>
+              {cartCount > 0 && <span className="absolute -end-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#FDCD1A] px-1 text-[10px] font-bold text-[#0A0A0A]" data-testid="header-cart-count">{cartCount}</span>}
+            </Link>
             <LanguageSwitcher />
 
             {!loading && !currentUser && (
@@ -103,7 +134,7 @@ export function PublicHeader() {
 
                 <Link
                   href="/register"
-                  className="rounded-full bg-[#FDCD1A] px-4 sm:px-5 py-1.5 sm:py-2 text-xs sm:text-sm font-bold text-[#0A0A0A] shadow-md hover:bg-[#e5b917] transition-all transform hover:-translate-y-0.5"
+                  className="hidden sm:inline-flex rounded-full bg-[#FDCD1A] px-4 sm:px-5 py-1.5 sm:py-2 text-xs sm:text-sm font-bold text-[#0A0A0A] shadow-md hover:bg-[#e5b917] transition-all transform hover:-translate-y-0.5"
                 >
                   {t.common.register}
                 </Link>

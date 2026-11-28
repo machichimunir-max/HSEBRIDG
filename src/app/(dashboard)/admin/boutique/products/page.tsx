@@ -15,8 +15,11 @@ async function getProducts() {
   // Convert Prisma types to client-compatible types
   return products.map(p => ({
     ...p,
-    price: p.price ? Number(p.price) : 0,
-    specifications: (p.specifications as Record<string, string>) || {},
+    price: p.price ? Number(p.price) : null,
+    priceIndividual: p.priceIndividual ? Number(p.priceIndividual) : null,
+    specifications: (p.specifications && typeof p.specifications === 'object' && !Array.isArray(p.specifications))
+      ? p.specifications as Record<string, string>
+      : {},
   }));
 }
 

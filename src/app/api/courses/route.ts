@@ -104,17 +104,17 @@ export async function POST(request: NextRequest) {
         level: body.level || undefined,
         duration: body.duration || undefined,
         modules: {
-          create: (body.modules as any[])?.map((m: any) => ({
+          create: (body.modules as any[])?.map((m: any, moduleIndex: number) => ({
             title: m.title,
             description: m.description || undefined,
-            order: m.order ?? 0,
+            order: m.order ?? moduleIndex + 1,
             lessons: {
               create: (m.lessons as any[])?.map((l: any, idx: number) => ({
                 title: l.title,
                 description: l.description || undefined,
                 content: l.content || undefined,
                 durationSeconds: l.duration || undefined,
-                order: l.order ?? idx,
+                order: l.order ?? idx + 1,
                 status: l.status || "PUBLISHED",
                 isPreview: l.isPreview || false,
               })),
@@ -124,6 +124,16 @@ export async function POST(request: NextRequest) {
         price: body.price !== undefined ? parseFloat(body.price) : undefined,
         isFree: body.isFree !== undefined ? body.isFree : undefined,
         isPublished: body.isPublished !== undefined ? body.isPublished : false,
+        sectionId: body.sectionId || undefined,
+        audience: body.audience || "INDIVIDUAL",
+        salesMode: body.salesMode || "ENROLL",
+        contentLanguage: body.contentLanguage || "fr",
+        isListedStandalone: body.isListedStandalone !== false,
+        totalHours: body.totalHours || undefined,
+        durationWeeks: body.durationWeeks || undefined,
+        sessionsPerWeek: body.sessionsPerWeek || undefined,
+        hoursPerSession: body.hoursPerSession || undefined,
+        allowedModes: Array.isArray(body.allowedModes) ? body.allowedModes : ["ONLINE"],
       },
       include: {
         modules: {
@@ -148,12 +158,28 @@ export async function POST(request: NextRequest) {
 export async function GET(request: NextRequest) {
   try {
     const searchParams = request.nextUrl.searchParams;
+    const adminMode = searchParams.get("admin") === "true";
     const publishedOnly = searchParams.get("published") === "true";
+    const status = searchParams.get("status");
+    const page = Math.max(1, Number(searchParams.get("page") || "1"));
+    const limit = Math.min(50, Math.max(1, Number(searchParams.get("limit") || "10")));
+    const sort = searchParams.get("sort") === "title" ? "title" : "createdAt";
+    const order = searchParams.get("order") === "asc" ? "asc" : "desc";
     const category = searchParams.get("category");
     const level = searchParams.get("level");
     const search = searchParams.get("search");
 
-    const where: any = { isPublished: true };
+    if (adminMode) {
+      const user = await getCurrentUser();
+      if (!user || user.role !== "ADMIN") {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      }
+    }
+
+    const where: any = adminMode ? {} : { isPublished: true, isListedStandalone: true };
+
+    if (adminMode && status === "published") where.isPublished = true;
+    if (adminMode && status === "draft") where.isPublished = false;
 
     if (category) where.category = category;
     if (level) where.level = level;
@@ -162,6 +188,34 @@ export async function GET(request: NextRequest) {
         { title: { contains: search, mode: "insensitive" } },
         { description: { contains: search, mode: "insensitive" } },
       ];
+    }
+
+    if (adminMode) {
+      const [courses, total] = await Promise.all([
+        prisma.course.findMany({
+          where,
+          orderBy: [{ [sort]: order }],
+          skip: (page - 1) * limit,
+          take: limit,
+          include: {
+            modules: {
+              orderBy: { order: "asc" },
+              include: { lessons: { orderBy: { order: "asc" } } },
+            },
+            _count: { select: { enrollments: true } },
+          },
+        }),
+        prisma.course.count({ where }),
+      ]);
+      return NextResponse.json({
+        courses,
+        pagination: {
+          page,
+          limit,
+          total,
+          totalPages: Math.max(1, Math.ceil(total / limit)),
+        },
+      });
     }
 
     const courses = await prisma.course.findMany({

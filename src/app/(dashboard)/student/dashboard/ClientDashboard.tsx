@@ -66,6 +66,15 @@ export function ClientDashboard({
                         <div>
                           <h3 className="text-lg font-semibold text-white">{course.title}</h3>
                           <p className="mt-1 text-sm text-slate-400">{course.modules.length} {t.student.modules}</p>
+                          <p className="mt-1 text-sm text-cyan-300" data-testid={`attendance-mode-${course.id}`}>
+                            {course.attendanceMode === "ONSITE" ? t.attendance.onsite : t.attendance.online}
+                          </p>
+                          {course.session && (
+                            <p className="mt-1 text-xs text-slate-400" data-testid={`session-${course.id}`}>
+                              {course.session.city || course.session.address || course.session.meetingLink || ""}
+                              {course.session.startDate ? ` · ${new Date(course.session.startDate).toLocaleDateString()}` : ""}
+                            </p>
+                          )}
                         </div>
                       </div>
                       <div className="flex items-center gap-3">
@@ -96,7 +105,7 @@ export function ClientDashboard({
                 <p className="text-sm text-slate-400">{recentLesson.lesson.module.course.title}</p>
                 <h3 className="mt-2 text-lg font-semibold text-white">{recentLesson.lesson.title}</h3>
                 <p className="mt-2 text-sm text-slate-400">
-                  {t.student.lastWatched}: {new Date(recentLesson.lastWatchedAt).toLocaleDateString()}
+                  {t.student.lastWatched}: {recentLesson.lastWatchedAtFormatted || recentLesson.lastWatchedAt}
                 </p>
                 <Link
                   href={`/courses/${recentLesson.lesson.module.course.slug}`}

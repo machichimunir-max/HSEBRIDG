@@ -56,7 +56,7 @@ export default function EditCoursePage({ params }: { params: Promise<{ id: strin
       const resolvedId = resolvedParams.id;
       setId(resolvedId);
       try {
-        const response = await fetch(`/api/courses/${resolvedId}`);
+        const response = await fetch(`/api/courses/${resolvedId}`, { cache: "no-store" });
         if (!response.ok) {
           setError("Course not found");
           setLoading(false);
@@ -124,7 +124,12 @@ export default function EditCoursePage({ params }: { params: Promise<{ id: strin
       };
 
       if (lessons.length > 0) {
-        body.lessons = lessons.map((l) => ({ id: l.id, title: l.title }));
+        body.lessons = lessons.map((lesson) => {
+          const input = document.querySelector<HTMLInputElement>(
+            `[data-testid="course-edit-lesson-input-${lesson.id}"]`
+          );
+          return { id: lesson.id, title: input?.value ?? lesson.title };
+        });
       }
 
       const response = await fetch(`/api/courses/${id}`, {
@@ -274,7 +279,7 @@ export default function EditCoursePage({ params }: { params: Promise<{ id: strin
           <label className="mb-2 block text-sm text-slate-300">Thumbnail URL</label>
           <input
             name="thumbnail"
-            type="url"
+            type="text"
             value={formData.thumbnail}
             onChange={handleChange}
             className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-white"
@@ -323,7 +328,7 @@ export default function EditCoursePage({ params }: { params: Promise<{ id: strin
           </label>
         </div>
 
-        <div className="rounded-xl border border-slate-700 bg-slate-950/50 p-4">
+        <div className="rounded-xl border border-slate-700 bg-slate-950/50 p-4" data-testid="course-edit-lessons">
           <h3 className="mb-3 text-base font-semibold text-white">Lessons</h3>
           <p className="mb-4 text-sm text-slate-400">
             Update lesson titles directly. Changes apply across the platform (catalog, student pages, admin).
@@ -341,6 +346,7 @@ export default function EditCoursePage({ params }: { params: Promise<{ id: strin
                     type="text"
                     value={lesson.title}
                     onChange={(e) => handleLessonTitleChange(lesson.id, e.target.value)}
+                    data-testid={`course-edit-lesson-input-${lesson.id}`}
                     className="w-full rounded-lg border border-slate-700 bg-slate-950 p-2 text-sm text-white placeholder-slate-500 focus:border-[#FDCD1A] focus:outline-none"
                   />
                 </div>

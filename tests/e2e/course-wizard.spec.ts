@@ -4,10 +4,10 @@ import { unlink } from "fs/promises";
 import { join } from "path";
 
 const BASE_URL = "http://localhost:3000";
-const ADMIN_EMAIL = "admin@local.dev";
-const ADMIN_PASSWORD = "admin-dev-password";
-const STUDENT_EMAIL = "student@local.dev";
-const STUDENT_PASSWORD = "student-dev-password";
+const ADMIN_EMAIL = "admin@qhse.local";
+const ADMIN_PASSWORD = "Admin123!";
+const STUDENT_EMAIL = "student@qhse.local";
+const STUDENT_PASSWORD = "Student123!";
 
 // Unique prefix so cleanup ONLY ever touches data created by this test.
 const E2E_PREFIX = "E2E-TEST-";
@@ -49,8 +49,17 @@ async function loginAs(page: Page, email: string, password: string, redirectPath
   await page.goto(`${BASE_URL}/login`, { waitUntil: "domcontentloaded" });
   await page.locator('input[name="email"]').fill(email);
   await page.locator('input[name="password"]').fill(password);
+  const redirectResponse = page.waitForURL(new RegExp(`${redirectPath.replace("/", "\\/")}(?:\\/|$)`, "i"), { timeout: 20000 });
+  const loginResponse = page.waitForResponse(
+    (response) => response.url().includes("/api/auth/login") && response.request().method() === "POST",
+  );
   await page.locator('button[type="submit"]').click();
-  await page.waitForURL(`**${redirectPath}`, { timeout: 20000 });
+  const loginResult = await loginResponse;
+  if (![200, 302, 303, 307, 308].includes(loginResult.status())) {
+    throw new Error(`Login API failed with ${loginResult.status()}`);
+  }
+  await redirectResponse;
+  await page.waitForLoadState("domcontentloaded");
 }
 
 test("Course wizard E2E: create -> reorder -> thumbnail -> publish -> edit -> student catalog", async ({
@@ -84,7 +93,7 @@ test("Course wizard E2E: create -> reorder -> thumbnail -> publish -> edit -> st
     await page
       .getByPlaceholder("Detailed course description")
       .fill(`Automated E2E test course description (${COURSE_TITLE}).`);
-    await page.getByRole("button", { name: "Next" }).click();
+    await page.getByRole("button", { name: "Suivant" }).click();
     await expect(page.locator("label", { hasText: "Requirements" }).first()).toBeVisible({
       timeout: 15000,
     });
@@ -99,7 +108,7 @@ test("Course wizard E2E: create -> reorder -> thumbnail -> publish -> edit -> st
     await page
       .getByPlaceholder(/Learning outcomes/)
       .fill("Identifier les risques sur un chantier.\nAppliquer les consignes de sécurité.");
-    await page.getByRole("button", { name: "Next" }).click();
+    await page.getByRole("button", { name: "Suivant" }).click();
     await expect(page.getByRole("button", { name: "Add Module" })).toBeVisible({
       timeout: 15000,
     });
@@ -150,7 +159,7 @@ test("Course wizard E2E: create -> reorder -> thumbnail -> publish -> edit -> st
       module1.locator("div.rounded-lg.border.border-slate-700").nth(0).getByPlaceholder("Lesson title")
     ).toHaveValue("E2E L2 - Equipements de protection");
 
-    await page.getByRole("button", { name: "Next" }).click();
+    await page.getByRole("button", { name: "Suivant" }).click();
     await expect(page.getByTestId("thumbnail-file-input")).toBeVisible({ timeout: 15000 });
   });
 
@@ -164,7 +173,7 @@ test("Course wizard E2E: create -> reorder -> thumbnail -> publish -> edit -> st
     await expect(page.locator('img[alt="Thumbnail preview"]')).toBeVisible({
       timeout: 10000,
     });
-    await page.getByRole("button", { name: "Next" }).click();
+    await page.getByRole("button", { name: "Suivant" }).click();
     await expect(page.locator("label", { hasText: "Meta Title" })).toBeVisible({
       timeout: 15000,
     });
@@ -176,7 +185,7 @@ test("Course wizard E2E: create -> reorder -> thumbnail -> publish -> edit -> st
     await page
       .locator('textarea[maxlength="160"]')
       .fill(`Inscrivez-vous a ${COURSE_TITLE}. Formation certifiante.`);
-    await page.getByRole("button", { name: "Next" }).click();
+    await page.getByRole("button", { name: "Suivant" }).click();
     await expect(page.getByRole("heading", { name: "Course Summary" })).toBeVisible({
       timeout: 15000,
     });
@@ -189,8 +198,8 @@ test("Course wizard E2E: create -> reorder -> thumbnail -> publish -> edit -> st
     });
     await expect(summary).toContainText("Modules:");
     await expect(summary).toContainText("Total Lessons:");
-    await page.getByRole("button", { name: "Publish Course" }).click();
-    await page.waitForURL(/\/admin\/courses\/[^/]+$/, { timeout: 30000 });
+    await page.getByRole("button", { name: "Publier" }).click();
+    await page.waitForURL(/\/admin\/courses\/(?!new$)[^/]+$/, { timeout: 30000 });
     const match = page.url().match(/\/admin\/courses\/([^/]+)$/);
     createdCourseId = match ? match[1] : undefined;
     expect(createdCourseId, "course id should be captured from post-publish URL").toBeTruthy();
@@ -199,14 +208,14 @@ test("Course wizard E2E: create -> reorder -> thumbnail -> publish -> edit -> st
   // ---------- Step 8: verify Published + module count on /admin/courses ----------
   await runStep("8. /admin/courses shows the course as Published with 2 modules", async () => {
     await page.goto(`${BASE_URL}/admin/courses`, { waitUntil: "domcontentloaded" });
-    await page.getByPlaceholder("Search courses...").fill(COURSE_TITLE);
+    await page.getByRole("main").getByRole("searchbox", { name: "Rechercher un étudiant ou une formation..." }).fill(COURSE_TITLE);
     const row = page
-      .locator("div.rounded-2xl.border.border-slate-800", { hasText: COURSE_TITLE })
+      .getByRole("row")
+      .filter({ hasText: COURSE_TITLE })
       .first();
     await expect(row).toBeVisible({ timeout: 20000 });
-    await expect(row).toContainText(/Published/i);
-    await expect(row).toContainText(/2\s*modules/i);
-    await expect(row).toContainText(/3\s*lessons/i);
+    await expect(row).toContainText(/(?:Publié|Published)/i);
+    await expect(row.getByRole("cell").nth(3)).toContainText("2");
   });
 
   // ---------- Step 9: edit a lesson title, save, reload, verify ----------
@@ -214,31 +223,30 @@ test("Course wizard E2E: create -> reorder -> thumbnail -> publish -> edit -> st
     await page.goto(`${BASE_URL}/admin/courses/${createdCourseId}`, {
       waitUntil: "domcontentloaded",
     });
-    await expect(page.getByRole("heading", { name: "Edit course" })).toBeVisible({
+    await expect(page.getByRole("heading", { name: /(?:Edit course|Modifier la formation)/i })).toBeVisible({
       timeout: 20000,
     });
-    const lessonsSection = page.locator("div.rounded-xl.border.border-slate-700", {
-      has: page.getByRole("heading", { name: "Lessons" }),
-    });
+    const lessonsSection = page.getByTestId("course-edit-lessons");
     const lessonInputs = lessonsSection.locator('input[type="text"]');
     await expect(lessonInputs.first()).toBeVisible({ timeout: 15000 });
     expect(await lessonInputs.count()).toBe(3);
     await lessonInputs.nth(0).fill(EDITED_LESSON_TITLE);
+    const saveResponse = page.waitForResponse(
+      (response) =>
+        response.url().includes(`/api/courses/${createdCourseId}`) &&
+        response.request().method() === "PATCH",
+    );
     await page.getByRole("button", { name: "Save course" }).click();
-    await page.waitForURL(/\/admin\/courses\/?$/, { timeout: 30000 });
+    expect((await saveResponse).ok()).toBe(true);
 
     // Reload and verify the new title was persisted.
     await page.goto(`${BASE_URL}/admin/courses/${createdCourseId}`, {
       waitUntil: "domcontentloaded",
     });
-    await expect(page.getByRole("heading", { name: "Edit course" })).toBeVisible({
+    await expect(page.getByRole("heading", { name: /(?:Edit course|Modifier la formation)/i })).toBeVisible({
       timeout: 20000,
     });
-    const reloadedInputs = page
-      .locator("div.rounded-xl.border.border-slate-700", {
-        has: page.getByRole("heading", { name: "Lessons" }),
-      })
-      .locator('input[type="text"]');
+    const reloadedInputs = page.getByTestId("course-edit-lessons").locator('input[type="text"]');
     const values = await reloadedInputs.evaluateAll((els) =>
       (els as HTMLInputElement[]).map((el) => el.value)
     );
@@ -253,7 +261,7 @@ test("Course wizard E2E: create -> reorder -> thumbnail -> publish -> edit -> st
     try {
       await loginAs(studentPage, STUDENT_EMAIL, STUDENT_PASSWORD, "/student");
       await studentPage.goto(`${BASE_URL}/courses`, { waitUntil: "domcontentloaded" });
-      await studentPage.getByPlaceholder(/Search by title/).fill(COURSE_TITLE);
+      await studentPage.getByPlaceholder(/Rechercher une formation/).fill(COURSE_TITLE);
       await expect(
         studentPage
           .locator("article", { hasText: COURSE_TITLE })

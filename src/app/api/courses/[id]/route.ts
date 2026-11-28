@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/session";
 import { prisma } from "@/lib/db";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -16,7 +18,10 @@ export async function GET(
     const course = await prisma.course.findUnique({
       where: { id },
       include: {
-        modules: true,
+        modules: {
+          orderBy: { order: "asc" },
+          include: { lessons: { orderBy: { order: "asc" } } },
+        },
         enrollments: true,
       },
     });
@@ -58,6 +63,16 @@ export async function PATCH(
     if ("price" in body) courseLevelFields.price = body.price ? parseFloat(body.price) : undefined;
     if ("isFree" in body) courseLevelFields.isFree = body.isFree !== undefined ? body.isFree : undefined;
     if ("isPublished" in body) courseLevelFields.isPublished = body.isPublished !== undefined ? body.isPublished : undefined;
+    if ("sectionId" in body) courseLevelFields.sectionId = body.sectionId || null;
+    if ("audience" in body) courseLevelFields.audience = body.audience;
+    if ("salesMode" in body) courseLevelFields.salesMode = body.salesMode;
+    if ("contentLanguage" in body) courseLevelFields.contentLanguage = body.contentLanguage;
+    if ("isListedStandalone" in body) courseLevelFields.isListedStandalone = body.isListedStandalone;
+    if ("totalHours" in body) courseLevelFields.totalHours = body.totalHours;
+    if ("durationWeeks" in body) courseLevelFields.durationWeeks = body.durationWeeks;
+    if ("sessionsPerWeek" in body) courseLevelFields.sessionsPerWeek = body.sessionsPerWeek;
+    if ("hoursPerSession" in body) courseLevelFields.hoursPerSession = body.hoursPerSession;
+    if ("allowedModes" in body) courseLevelFields.allowedModes = body.allowedModes;
 
     // --- Lesson titles (admin only, ownership verified) ---
     if ("lessons" in body && Array.isArray(body.lessons)) {
@@ -104,6 +119,21 @@ export async function PATCH(
           )
         );
       }
+    }
+
+    if ("priceOnline" in body || "priceOnsite" in body) {
+      await prisma.coursePrice.upsert({
+        where: { courseId: id },
+        create: {
+          courseId: id,
+          priceOnline: body.priceOnline === null || body.priceOnline === "" ? null : Number(body.priceOnline),
+          priceOnsite: body.priceOnsite === null || body.priceOnsite === "" ? null : Number(body.priceOnsite),
+        },
+        update: {
+          ...( "priceOnline" in body ? { priceOnline: body.priceOnline === null || body.priceOnline === "" ? null : Number(body.priceOnline) } : {}),
+          ...( "priceOnsite" in body ? { priceOnsite: body.priceOnsite === null || body.priceOnsite === "" ? null : Number(body.priceOnsite) } : {}),
+        },
+      });
     }
 
     const course = await prisma.course.update({
