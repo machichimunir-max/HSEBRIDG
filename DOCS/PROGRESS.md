@@ -216,6 +216,8 @@
 **Issues**:
 - ESLint baseline is not green and needs a dedicated cleanup phase.
 - Bunny, SMTP, and online card payment providers remain external configuration decisions.
+- GitHub push completed to `main`: commits `9a334b8` and `5802df2`.
+- Vercel production deployment completed: `https://online-course-platform-topaz.vercel.app` (HTTP 200, deployment status Ready).
 
 ### 1. i18n chunk A: Student area (login/register, dashboard, my courses, catalog, course detail, learning page)
 **Status**: done  
