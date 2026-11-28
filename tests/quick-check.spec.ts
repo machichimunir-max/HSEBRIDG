@@ -22,7 +22,7 @@ test.describe('Quick UI Check', () => {
     await page.waitForLoadState('networkidle');
 
     // Check if page loaded
-    await expect(page).toHaveTitle(/CourseFlow|Next/i);
+    await expect(page).toHaveTitle(/HSE BRIDGE/i);
 
     // Report any errors
     if (errors.length > 0) {

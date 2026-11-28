@@ -102,3 +102,16 @@ export function employerRequestEmail(adminEmail: string, company: string, needs:
     text: `Une entreprise a soumis un mandat de recherche de profils HSE.\n\nEntreprise: ${company}\n\nBesoin:\n${needs}\n\nRendez-vous dans l'admin > Recrutement > Demandes entreprises.`,
   };
 }
+
+export function trainingQuoteReceivedEmail(
+  adminEmail: string,
+  companyName: string,
+  contactName: string,
+  courseTitle: string | null,
+) {
+  return {
+    to: adminEmail,
+    subject: `Nouvelle demande de devis formation — ${companyName}`,
+    text: `Une nouvelle demande de devis formation a été reçue.\n\nEntreprise: ${companyName}\nContact: ${contactName}\nFormation: ${courseTitle || "Non précisée"}\n\nRendez-vous dans l'admin > Formations > Demandes de devis.`,
+  };
+}

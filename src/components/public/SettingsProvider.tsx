@@ -1,7 +1,6 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
-import { prisma } from "@/lib/db";
 
 export interface SiteSettings {
   siteName: string;

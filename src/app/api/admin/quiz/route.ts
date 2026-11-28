@@ -29,8 +29,8 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: "courseId required" }, { status: 400 });
     }
 
-    const quiz = await prisma.quiz.findUnique({
-      where: { courseId },
+    const quiz = await prisma.quiz.findFirst({
+      where: { courseId, kind: "LEGACY" },
       include: {
         questions: {
           orderBy: { order: "asc" },
@@ -114,8 +114,8 @@ export async function POST(req: NextRequest) {
     }
 
     // Check if quiz exists
-    const existingQuiz = await prisma.quiz.findUnique({
-      where: { courseId },
+    const existingQuiz = await prisma.quiz.findFirst({
+      where: { courseId, kind: "LEGACY" },
       include: { questions: true },
     });
 
@@ -200,8 +200,8 @@ export async function DELETE(req: NextRequest) {
       return NextResponse.json({ error: "courseId required" }, { status: 400 });
     }
 
-    const quiz = await prisma.quiz.findUnique({
-      where: { courseId },
+    const quiz = await prisma.quiz.findFirst({
+      where: { courseId, kind: "LEGACY" },
     });
 
     if (!quiz) {

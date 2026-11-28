@@ -22,9 +22,21 @@ type Course = {
 
 interface CoursesTableClientProps {
   courses: Course[];
+  pagination?: { page: number; limit: number; total: number; totalPages: number };
+  onFilterChange?: (filter: "all" | "published" | "draft") => void;
+  onSearchChange?: (search: string) => void;
+  onSortChange?: (sortBy: "title" | "date", sortOrder: "asc" | "desc") => void;
+  onPageChange?: (page: number) => void;
 }
 
-export function CoursesTableClient({ courses }: CoursesTableClientProps) {
+export function CoursesTableClient({
+  courses,
+  pagination,
+  onFilterChange,
+  onSearchChange,
+  onSortChange,
+  onPageChange,
+}: CoursesTableClientProps) {
   const router = useRouter();
   const { t, isRtl } = useI18n();
   const [isPending, startTransition] = useTransition();
@@ -82,10 +94,13 @@ export function CoursesTableClient({ courses }: CoursesTableClientProps) {
 
   const toggleSort = (field: "title" | "date") => {
     if (sortBy === field) {
-      setSortOrder(sortOrder === "asc" ? "desc" : "asc");
+      const nextOrder = sortOrder === "asc" ? "desc" : "asc";
+      setSortOrder(nextOrder);
+      onSortChange?.(field, nextOrder);
     } else {
       setSortBy(field);
       setSortOrder("asc");
+      onSortChange?.(field, "asc");
     }
   };
 
@@ -98,7 +113,7 @@ export function CoursesTableClient({ courses }: CoursesTableClientProps) {
           {/* Status tabs */}
           <div className="flex gap-2">
             <button
-              onClick={() => setFilter("all")}
+              onClick={() => { setFilter("all"); onFilterChange?.("all"); }}
               className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
                 filter === "all"
                   ? "bg-cyan-500 text-slate-950"
@@ -108,7 +123,7 @@ export function CoursesTableClient({ courses }: CoursesTableClientProps) {
               {t.admin.allCourses} ({courses.length})
             </button>
             <button
-              onClick={() => setFilter("published")}
+              onClick={() => { setFilter("published"); onFilterChange?.("published"); }}
               className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
                 filter === "published"
                   ? "bg-cyan-500 text-slate-950"
@@ -118,7 +133,7 @@ export function CoursesTableClient({ courses }: CoursesTableClientProps) {
               {t.admin.publishedStatus} ({courses.filter((c) => c.isPublished).length})
             </button>
             <button
-              onClick={() => setFilter("draft")}
+              onClick={() => { setFilter("draft"); onFilterChange?.("draft"); }}
               className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
                 filter === "draft"
                   ? "bg-cyan-500 text-slate-950"
@@ -171,7 +186,7 @@ export function CoursesTableClient({ courses }: CoursesTableClientProps) {
               type="search"
               placeholder={t.admin.searchPlaceholder}
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => { setSearch(e.target.value); onSearchChange?.(e.target.value); }}
               className="w-full rounded-lg border border-slate-700 bg-slate-950 py-2 text-sm text-white placeholder-slate-400 focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500 ps-10 pe-4"
             />
           </div>
@@ -390,6 +405,28 @@ export function CoursesTableClient({ courses }: CoursesTableClientProps) {
               </div>
             </article>
           ))}
+        </div>
+      )}
+
+      {pagination && pagination.totalPages > 1 && (
+        <div className="mt-6 flex items-center justify-center gap-3" data-testid="courses-pagination">
+          <button
+            onClick={() => onPageChange?.(Math.max(1, pagination.page - 1))}
+            disabled={pagination.page <= 1}
+            className="rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-300 disabled:opacity-50"
+          >
+            {t.admin.previous}
+          </button>
+          <span className="text-sm text-slate-400" dir="ltr">
+            {pagination.page} / {pagination.totalPages}
+          </span>
+          <button
+            onClick={() => onPageChange?.(Math.min(pagination.totalPages, pagination.page + 1))}
+            disabled={pagination.page >= pagination.totalPages}
+            className="rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-300 disabled:opacity-50"
+          >
+            {t.admin.next}
+          </button>
         </div>
       )}
 

@@ -256,6 +256,10 @@ export interface Translations {
     sidebarCourses: string;
     sidebarStudents: string;
     sidebarEnrollments: string;
+    sidebarSessions: string;
+    sidebarTrainingQuotes: string;
+    sidebarOrders: string;
+    sidebarHomepage: string;
     sidebarUsers: string;
     sidebarSettings: string;
     sidebarBoutique: string;
@@ -583,5 +587,61 @@ export interface Translations {
     generatingCertificate: string;
     certificateGenerated: string;
     certificateError: string;
+  };
+  formations: {
+    hseTitle: string;
+    hseUnavailable: string;
+    backToCourses: string;
+    heroSubtitle: string;
+    weeks: string;
+    hours: string;
+    certificates: string;
+    enroll: string;
+    forWho: string;
+    youReceive: string;
+    program: string;
+    threeCertificates: string;
+  };
+  attendance: {
+    chooseMode: string;
+    online: string;
+    onsite: string;
+    price: string;
+    priceToBeSet: string;
+    chooseSession: string;
+    seatsLeft: string;
+    practicalRequired: string;
+    practicalInPerson: string;
+    mySessions: string;
+    noSessions: string;
+  };
+  trainingQuote: {
+    title: string;
+    companyName: string;
+    ice: string;
+    contactName: string;
+    email: string;
+    phone: string;
+    city: string;
+    participants: string;
+    format: string;
+    onSite: string;
+    atCenter: string;
+    online: string;
+    preferredDates: string;
+    message: string;
+    submit: string;
+    submitting: string;
+    success: string;
+    invalid: string;
+  };
+  homepageBuilder: {
+    title: string;
+    published: string;
+    draft: string;
+    save: string;
+    saving: string;
+    forIndividuals: string;
+    forCompanies: string;
   };
 }

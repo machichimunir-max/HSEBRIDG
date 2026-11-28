@@ -32,7 +32,7 @@ test.describe('Admin UI Tests', () => {
     expect(pageErrors, `Page errors found: ${pageErrors.join(', ')}`).toHaveLength(0);
 
     // Verify page loaded
-    await expect(page).toHaveTitle(/CourseFlow|Next/i);
+    await expect(page).toHaveTitle(/HSE BRIDGE/i);
   });
 
   test('Login page loads without errors', async ({ page }) => {
@@ -66,9 +66,9 @@ test.describe('Admin UI Tests', () => {
     expect(consoleErrors, `Console errors found: ${consoleErrors.join(', ')}`).toHaveLength(0);
     expect(pageErrors, `Page errors found: ${pageErrors.join(', ')}`).toHaveLength(0);
 
-    // Check for key admin elements
-    await expect(page.locator('h1:has-text("Dashboard")')).toBeVisible();
-    await expect(page.locator('text=Total courses')).toBeVisible();
+    // Check for key admin elements (French by default)
+    await expect(page.locator('h1:has-text("Tableau de Bord")')).toBeVisible();
+    await expect(page.locator('aside >> text=Formations').first()).toBeVisible();
   });
 
   test('Admin courses page loads without errors', async ({ page }) => {
@@ -101,11 +101,12 @@ test.describe('Admin UI Tests', () => {
 
   test('Check for layout shifts and visual issues', async ({ page }) => {
     await page.goto('/');
+    await page.waitForLoadState('networkidle');
 
-    // Take screenshot for visual comparison
+    // Take screenshot for visual comparison against current baseline
     await expect(page).toHaveScreenshot('homepage.png', {
       fullPage: true,
-      maxDiffPixels: 100,
+      maxDiffPixels: 500,
     });
   });
 

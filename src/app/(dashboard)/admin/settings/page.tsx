@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useI18n } from "@/lib/i18n/I18nContext";
 import { SettingsIcon } from "@/components/icons/HseIcons";
 import { AlertCircleIcon, CheckCircleIcon, LoaderIcon } from "@/components/icons/HseIcons";
@@ -47,6 +47,10 @@ export default function AdminSettingsPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState<Toast | null>(null);
+
+  useEffect(() => {
+    fetchSettings();
+  }, []);
 
   async function fetchSettings() {
     try {

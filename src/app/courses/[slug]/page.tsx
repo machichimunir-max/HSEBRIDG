@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/session";
 import CourseDetailClient from "./CourseDetailClient";
@@ -6,6 +7,10 @@ import CourseDetailClient from "./CourseDetailClient";
 export default async function CourseDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const currentUser = await getCurrentUser();
+
+  if (slug === "hse-fondamentaux-chantier" || slug === "prevention-risques-incendie") {
+    redirect("/formations/hse-complete");
+  }
 
   const course = await prisma.course.findUnique({
     where: { slug },
@@ -17,6 +22,12 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ s
         },
       },
       enrollments: true,
+      prices: true,
+      sessions: {
+        where: { status: "OPEN" },
+        include: { _count: { select: { enrollments: true } } },
+        orderBy: { startDate: "asc" },
+      },
     },
   });
 

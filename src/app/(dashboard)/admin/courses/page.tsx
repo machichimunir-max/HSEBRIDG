@@ -7,25 +7,42 @@ import { useI18n } from "@/lib/i18n/I18nContext";
 
 export default function AdminCoursesPage() {
   const { t } = useI18n();
-  const [courses, setCourses] = useState([]);
+  const [courses, setCourses] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState<"all" | "published" | "draft">("all");
+  const [search, setSearch] = useState("");
+  const [sortBy, setSortBy] = useState<"title" | "date">("date");
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState({ page: 1, limit: 10, total: 0, totalPages: 1 });
 
   useEffect(() => {
-    async function loadCourses() {
+    const timeout = window.setTimeout(async () => {
+      setLoading(true);
+      const params = new URLSearchParams({
+        admin: "true",
+        status: filter,
+        search,
+        page: String(page),
+        limit: "10",
+        sort: sortBy === "title" ? "title" : "createdAt",
+        order: sortOrder,
+      });
       try {
-        const res = await fetch("/api/courses");
+        const res = await fetch(`/api/courses?${params}`);
         if (res.ok) {
           const data = await res.json();
-          setCourses(data);
+          setCourses(data.courses);
+          setPagination(data.pagination);
         }
       } catch (err) {
         console.error(err);
       } finally {
         setLoading(false);
       }
-    }
-    loadCourses();
-  }, []);
+    }, search ? 300 : 0);
+    return () => window.clearTimeout(timeout);
+  }, [filter, search, sortBy, sortOrder, page]);
 
   if (loading) {
     return (
@@ -53,7 +70,14 @@ export default function AdminCoursesPage() {
         </Link>
       </div>
 
-      <CoursesTableClient courses={courses} />
+      <CoursesTableClient
+        courses={courses}
+        pagination={pagination}
+        onFilterChange={(value) => { setFilter(value); setPage(1); }}
+        onSearchChange={(value) => { setSearch(value); setPage(1); }}
+        onSortChange={(value, order) => { setSortBy(value); setSortOrder(order); setPage(1); }}
+        onPageChange={(value) => setPage(value)}
+      />
     </div>
   );
 }

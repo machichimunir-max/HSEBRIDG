@@ -42,12 +42,14 @@ export default async function ProductDetailPage({ params }: PageProps) {
   const productWithNumberPrice = {
     ...product,
     price: product.price ? Number(product.price) : null,
+    priceIndividual: product.priceIndividual ? Number(product.priceIndividual) : null,
     specifications: (product.specifications as Record<string, string>) || {},
   };
 
   const relatedWithNumberPrice = relatedProducts.map((p) => ({
     ...p,
     price: p.price ? Number(p.price) : null,
+    priceIndividual: p.priceIndividual ? Number(p.priceIndividual) : null,
     specifications: (p.specifications as Record<string, string>) || {},
   }));
 

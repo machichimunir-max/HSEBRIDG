@@ -44,6 +44,8 @@ export function AdminSidebar() {
         { href: "/admin/courses", label: t.admin.sidebarCourses },
         { href: "/admin/students", label: t.admin.sidebarStudents },
         { href: "/admin/enrollments", label: t.admin.sidebarEnrollments },
+        { href: "/admin/sessions", label: t.admin.sidebarSessions },
+        { href: "/admin/formations/quotes", label: t.admin.sidebarTrainingQuotes },
       ],
     },
     {
@@ -54,6 +56,7 @@ export function AdminSidebar() {
         { href: "/admin/boutique/categories", label: t.admin.sidebarCategories },
         { href: "/admin/boutique/products", label: t.admin.sidebarProducts },
         { href: "/admin/boutique/quotes", label: t.admin.sidebarQuotes },
+        { href: "/admin/orders", label: t.admin.sidebarOrders },
       ],
     },
     {
@@ -68,6 +71,7 @@ export function AdminSidebar() {
       ],
     },
     { href: "/admin/users", label: t.admin.sidebarUsers, keyLabel: "Utilisateurs", icon: <UsersIcon className="w-5 h-5" /> },
+    { href: "/admin/homepage", label: t.admin.sidebarHomepage, keyLabel: "Homepage", icon: <SettingsIcon className="w-5 h-5" /> },
     { href: "/admin/settings", label: t.admin.sidebarSettings, keyLabel: "Paramètres", icon: <SettingsIcon className="w-5 h-5" /> },
   ];
 

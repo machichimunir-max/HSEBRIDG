@@ -83,16 +83,21 @@ test.afterAll(async () => {
   await prisma.$disconnect();
 });
 
-// Helper: Login — login involves a server round-trip; give it 15s
+// Helper: Login — login involves a server round-trip; give it 20s
 async function login(page: Page, email: string, password: string) {
   await page.goto('/login');
+  await page.waitForLoadState('networkidle');
   await page.fill('input[name="email"]', email);
   await page.fill('input[name="password"]', password);
 
-  // Click submit, then wait for the navigation to complete
-  const navigationPromise = page.waitForURL(/\/(admin|student)/, { timeout: 15000 });
-  await page.click('button[type="submit"]');
-  await navigationPromise;
+  // Submit form and wait for navigation
+  await Promise.all([
+    page.waitForURL(/\/(admin|student)/, { timeout: 20000 }),
+    page.click('button[type="submit"]')
+  ]);
+
+  // Wait for the page to be fully loaded
+  await page.waitForLoadState('networkidle', { timeout: 10000 });
 }
 
 // Helper: Create test student

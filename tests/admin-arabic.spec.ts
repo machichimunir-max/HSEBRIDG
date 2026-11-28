@@ -12,21 +12,21 @@ test.describe('Admin Area - Arabic Language', () => {
 
     // Login as admin
     await page.goto('http://localhost:3000/login');
-    await page.fill('input[type="email"]', 'admin@test.com');
-    await page.fill('input[type="password"]', 'admin123');
+    await page.fill('input[type="email"]', 'admin@qhse.local');
+    await page.fill('input[type="password"]', 'Admin123!');
     await page.click('button[type="submit"]');
     await page.waitForURL('**/admin**', { timeout: 10000 });
 
     // Verify Arabic text in dashboard
-    await expect(page.locator('h1:has-text("لوحة التحكم")')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('h1:has-text("لوحة تحكم")')).toBeVisible({ timeout: 10000 });
 
     // Verify RTL direction
     const dir = await page.evaluate(() => document.documentElement.dir);
     expect(dir).toBe('rtl');
 
-    // Verify Arabic in stats
-    await expect(page.locator('text=التكوينات')).toBeVisible();
-    await expect(page.locator('text=الطلاب')).toBeVisible();
+    // Verify Arabic in stats (use first match to avoid strict mode violation)
+    await expect(page.locator('text=التكوينات').first()).toBeVisible();
+    await expect(page.locator('text=الطلاب').first()).toBeVisible();
   });
 
   test('Admin students page displays in Arabic', async ({ page }) => {
@@ -40,8 +40,8 @@ test.describe('Admin Area - Arabic Language', () => {
 
     // Login and navigate
     await page.goto('http://localhost:3000/login');
-    await page.fill('input[type="email"]', 'admin@test.com');
-    await page.fill('input[type="password"]', 'admin123');
+    await page.fill('input[type="email"]', 'admin@qhse.local');
+    await page.fill('input[type="password"]', 'Admin123!');
     await page.click('button[type="submit"]');
     await page.waitForURL('**/admin**');
 
@@ -64,8 +64,8 @@ test.describe('Admin Area - Arabic Language', () => {
 
     // Login and navigate
     await page.goto('http://localhost:3000/login');
-    await page.fill('input[type="email"]', 'admin@test.com');
-    await page.fill('input[type="password"]', 'admin123');
+    await page.fill('input[type="email"]', 'admin@qhse.local');
+    await page.fill('input[type="password"]', 'Admin123!');
     await page.click('button[type="submit"]');
     await page.waitForURL('**/admin**');
 
@@ -76,8 +76,8 @@ test.describe('Admin Area - Arabic Language', () => {
     // Verify Arabic title
     await expect(page.locator('h1:has-text("التسجيلات")')).toBeVisible({ timeout: 10000 });
 
-    // Verify Arabic in search placeholder
-    const searchInput = page.locator('input[type="search"]');
+    // Verify Arabic in search placeholder (scope to main content)
+    const searchInput = page.locator('main input[type="search"]');
     await expect(searchInput).toBeVisible();
 
     // Verify enroll button in Arabic
@@ -95,8 +95,8 @@ test.describe('Admin Area - Arabic Language', () => {
 
     // Login and navigate
     await page.goto('http://localhost:3000/login');
-    await page.fill('input[type="email"]', 'admin@test.com');
-    await page.fill('input[type="password"]', 'admin123');
+    await page.fill('input[type="email"]', 'admin@qhse.local');
+    await page.fill('input[type="password"]', 'Admin123!');
     await page.click('button[type="submit"]');
     await page.waitForURL('**/admin**');
 
@@ -109,8 +109,8 @@ test.describe('Admin Area - Arabic Language', () => {
 
     // Verify dialog appears with Arabic text
     await expect(page.locator('h2:has-text("تسجيل يدوي")')).toBeVisible({ timeout: 5000 });
-    await expect(page.locator('text=بريد الطالب')).toBeVisible();
-    await expect(page.locator('text=التكوين')).toBeVisible();
+    await expect(page.locator('form label:has-text("بريد الطالب")')).toBeVisible();
+    await expect(page.locator('form label:has-text("التكوين")')).toBeVisible();
     await expect(page.locator('button:has-text("إلغاء")')).toBeVisible();
   });
 
@@ -125,15 +125,15 @@ test.describe('Admin Area - Arabic Language', () => {
 
     // Login
     await page.goto('http://localhost:3000/login');
-    await page.fill('input[type="email"]', 'admin@test.com');
-    await page.fill('input[type="password"]', 'admin123');
+    await page.fill('input[type="email"]', 'admin@qhse.local');
+    await page.fill('input[type="password"]', 'Admin123!');
     await page.click('button[type="submit"]');
     await page.waitForURL('**/admin**');
 
-    // Verify sidebar items in Arabic
-    await expect(page.locator('text=لوحة التحكم')).toBeVisible();
-    await expect(page.locator('text=التكوينات')).toBeVisible();
-    await expect(page.locator('text=الطلاب')).toBeVisible();
-    await expect(page.locator('text=التسجيلات')).toBeVisible();
+    // Verify sidebar items in Arabic (scope to aside/sidebar)
+    await expect(page.locator('aside >> text=لوحة التحكم')).toBeVisible();
+    await expect(page.locator('aside >> text=التكوينات').first()).toBeVisible();
+    await expect(page.locator('aside >> text=الطلاب')).toBeVisible();
+    await expect(page.locator('aside >> text=التسجيلات')).toBeVisible();
   });
 });

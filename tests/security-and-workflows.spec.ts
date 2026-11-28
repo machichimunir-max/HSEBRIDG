@@ -119,25 +119,25 @@ test.describe('End-to-End Admin Course Creation & Management (Part 3, 7)', () =>
     await page.selectOption('select', { index: 1 }); // Category
     const levelSelect = page.locator('select').nth(1);
     await levelSelect.selectOption({ index: 1 }); // Level
-    await page.click('button:has-text("Next")');
+    await page.click('button:has-text("Suivant")');
 
     // Step 2: Info
     await page.fill('textarea[placeholder*="What students need"]', 'Connaissances de base');
     await page.fill('textarea[placeholder*="Learning outcomes"]', 'Savoir identifier les risques');
-    await page.click('button:has-text("Next")');
+    await page.click('button:has-text("Suivant")');
 
     // Step 3: Modules & Lessons
     await page.click('button:has-text("Add Module")');
-    await page.click('button:has-text("Next")');
+    await page.click('button:has-text("Suivant")');
 
     // Step 4: Media
-    await page.click('button:has-text("Next")');
+    await page.click('button:has-text("Suivant")');
 
     // Step 5: SEO
-    await page.click('button:has-text("Next")');
+    await page.click('button:has-text("Suivant")');
 
     // Step 6: Publish
-    await page.click('button:has-text("Save as Draft")');
+    await page.click('button:has-text("Enregistrer le brouillon")');
 
     // Verify redirected or course created
     await page.waitForTimeout(1500);

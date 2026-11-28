@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useI18n } from "@/lib/i18n/I18nContext";
 import { PublicHeader } from "@/components/public/PublicHeader";
@@ -10,6 +11,17 @@ import { FormationIcon, BoutiqueIcon, RecrutementIcon, SafetyShieldIcon } from "
 
 export default function HomePage() {
   const { t, isRtl } = useI18n();
+  const [homepage, setHomepage] = useState<{
+    sections: Array<{ slug: string; titleFr: string; titleAr: string; href: string; audience: "INDIVIDUAL" | "COMPANY" | "BOTH" }>;
+    hseHighlight: { slug: string; title: string; durationWeeks: number | null; totalHours: number | null; certificateCount: number } | null;
+  }>({ sections: [], hseHighlight: null });
+
+  useEffect(() => {
+    fetch("/api/public/homepage")
+      .then((response) => response.ok ? response.json() : null)
+      .then((data) => { if (data) setHomepage(data); })
+      .catch(() => {});
+  }, []);
 
   return (
     <div className="min-h-screen bg-[#FFFFFF] text-[#0A0A0A] flex flex-col justify-between">
@@ -123,6 +135,58 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+
+        {homepage.hseHighlight && (
+          <section className="px-6 py-10" data-testid="homepage-hse-highlight">
+            <div className="mx-auto grid max-w-7xl gap-6 rounded-3xl border border-[#073022]/20 bg-[#073022] p-8 text-white md:grid-cols-4">
+              <div className="md:col-span-1">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#FDCD1A]">{t.formations.hseTitle}</p>
+                <h2 className="mt-2 text-2xl font-extrabold">{isRtl ? "تكوين HSE كامل" : homepage.hseHighlight.title}</h2>
+              </div>
+              <div className="rounded-2xl border border-white/10 p-4 text-center">
+                <p className="text-3xl font-extrabold text-[#FDCD1A]">{homepage.hseHighlight.durationWeeks ?? 12}</p>
+                <p className="mt-1 text-sm text-slate-300">{t.formations.weeks}</p>
+              </div>
+              <div className="rounded-2xl border border-white/10 p-4 text-center">
+                <p className="text-3xl font-extrabold text-[#FDCD1A]">{homepage.hseHighlight.totalHours ?? 72}</p>
+                <p className="mt-1 text-sm text-slate-300">{t.formations.hours}</p>
+              </div>
+              <Link href="/formations/hse-complete" className="flex flex-col items-center justify-center rounded-2xl bg-[#FDCD1A] p-4 text-center text-[#0A0A0A]">
+                <p className="text-3xl font-extrabold">{homepage.hseHighlight.certificateCount}</p>
+                <p className="mt-1 text-sm font-bold">{t.formations.certificates}</p>
+              </Link>
+            </div>
+          </section>
+        )}
+
+        {homepage.sections.length > 0 && (
+          <section className="px-6 pb-12" data-testid="homepage-entry-points">
+            <div className="mx-auto max-w-7xl">
+              <div className="grid gap-6 md:grid-cols-2">
+                <div className="rounded-3xl border border-slate-200 p-6" data-testid="homepage-individuals">
+                  <h2 className="text-xl font-bold text-[#073022]">{t.homepageBuilder.forIndividuals}</h2>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {homepage.sections.filter((section) => section.audience === "INDIVIDUAL").map((section) => (
+                      <Link key={section.slug} href={section.href} className="rounded-full border border-[#073022] px-4 py-2 text-sm font-bold text-[#073022]" data-testid={`homepage-link-${section.slug}`}>
+                        {isRtl ? section.titleAr : section.titleFr}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+                <div className="rounded-3xl border border-slate-200 p-6" data-testid="homepage-companies">
+                  <h2 className="text-xl font-bold text-[#073022]">{t.homepageBuilder.forCompanies}</h2>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {homepage.sections.filter((section) => section.audience === "COMPANY").map((section) => (
+                      <Link key={section.slug} href={section.href} className="rounded-full border border-[#073022] px-4 py-2 text-sm font-bold text-[#073022]" data-testid={`homepage-link-${section.slug}`}>
+                        {isRtl ? section.titleAr : section.titleFr}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* Stats Section */}
         <section className="border-y border-slate-200 bg-slate-50 py-10 px-6">

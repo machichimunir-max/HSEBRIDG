@@ -29,6 +29,7 @@ export async function POST(
       where: { id: quizId },
       include: {
         course: true,
+        certificateType: true,
         questions: {
           orderBy: { order: "asc" },
         },
@@ -73,7 +74,9 @@ export async function POST(
       };
     });
 
-    const score = Math.round((correctCount / quiz.questions.length) * 100);
+    const score = quiz.questions.length === 0
+      ? 0
+      : Math.round((correctCount / quiz.questions.length) * 100);
     const passed = score >= quiz.passingScore;
 
     // Save attempt
@@ -90,15 +93,48 @@ export async function POST(
     // If passed for the first time, generate attestation
     let attestation = null;
     if (passed) {
-      // Check if attestation already exists
-      attestation = await prisma.attestation.findUnique({
-        where: {
-          userId_courseId: {
-            userId: user.userId,
-            courseId: quiz.courseId,
+      if (quiz.certificateType?.requiresPracticalValidation) {
+        const practicalValidation = await prisma.practicalValidation.findUnique({
+          where: {
+            userId_courseId_certificateTypeId: {
+              userId: user.userId,
+              courseId: quiz.courseId,
+              certificateTypeId: quiz.certificateTypeId!,
+            },
           },
-        },
-      });
+        });
+        if (!practicalValidation) {
+          return NextResponse.json({
+            attemptId: attempt.id,
+            score,
+            passed,
+            passingScore: quiz.passingScore,
+            correctCount,
+            totalQuestions: quiz.questions.length,
+            results,
+            attestation: null,
+            certificateBlocked: true,
+          });
+        }
+      }
+      // Check if attestation already exists
+      attestation = quiz.certificateTypeId
+        ? await prisma.attestation.findUnique({
+            where: {
+              userId_courseId_certificateTypeId: {
+                userId: user.userId,
+                courseId: quiz.courseId,
+                certificateTypeId: quiz.certificateTypeId,
+              },
+            },
+          })
+        : await prisma.attestation.findFirst({
+            where: {
+              userId: user.userId,
+              courseId: quiz.courseId,
+              certificateTypeId: null,
+            },
+          });
 
       if (!attestation) {
         // Generate unique certificate number
@@ -108,6 +144,7 @@ export async function POST(
           data: {
             userId: user.userId,
             courseId: quiz.courseId,
+            certificateTypeId: quiz.certificateTypeId,
             certificateNumber,
             issuedAt: new Date(),
             pdfUrl: null, // PDF will be generated on-demand

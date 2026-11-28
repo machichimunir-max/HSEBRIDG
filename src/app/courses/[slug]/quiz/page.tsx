@@ -19,7 +19,8 @@ export default async function QuizPage({
   const course = await prisma.course.findUnique({
     where: { slug },
     include: {
-      quiz: {
+      quizzes: {
+        where: { kind: "LEGACY" },
         include: {
           questions: {
             orderBy: { order: "asc" },
@@ -56,7 +57,8 @@ export default async function QuizPage({
   }
 
   // Check if quiz exists
-  if (!course.quiz) {
+  const legacyQuiz = course.quizzes[0];
+  if (!legacyQuiz) {
     redirect(`/courses/${slug}/learn`);
   }
 
@@ -81,7 +83,7 @@ export default async function QuizPage({
   const bestAttempt = await prisma.quizAttempt.findFirst({
     where: {
       userId: user.userId,
-      quizId: course.quiz.id,
+      quizId: legacyQuiz.id,
       passed: true,
     },
     orderBy: {
@@ -93,7 +95,7 @@ export default async function QuizPage({
   const attempts = await prisma.quizAttempt.findMany({
     where: {
       userId: user.userId,
-      quizId: course.quiz.id,
+      quizId: legacyQuiz.id,
     },
     orderBy: {
       completedAt: "desc",
@@ -102,12 +104,11 @@ export default async function QuizPage({
 
   // Get attestation if passed
   const attestation = bestAttempt
-    ? await prisma.attestation.findUnique({
+    ? await prisma.attestation.findFirst({
         where: {
-          userId_courseId: {
-            userId: user.userId,
-            courseId: course.id,
-          },
+          userId: user.userId,
+          courseId: course.id,
+          certificateTypeId: null,
         },
       })
     : null;
@@ -120,10 +121,10 @@ export default async function QuizPage({
         slug: course.slug,
       }}
       quiz={{
-        id: course.quiz.id,
-        passingScore: course.quiz.passingScore,
-        timeLimit: course.quiz.timeLimit,
-        questions: course.quiz.questions.map((q) => ({
+        id: legacyQuiz.id,
+        passingScore: legacyQuiz.passingScore,
+        timeLimit: legacyQuiz.timeLimit,
+        questions: legacyQuiz.questions.map((q) => ({
           id: q.id,
           question: q.question,
           options: q.options,

@@ -14,8 +14,9 @@ export default async function LearnCoursePage({ params }: { params: Promise<{ sl
   const course = await prisma.course.findUnique({
     where: { slug },
     include: {
-      quiz: {
-        select: { id: true },
+      quizzes: {
+        where: { kind: "LEGACY" },
+        select: { id: true, kind: true },
       },
       modules: {
         orderBy: [{ order: "asc" }],
@@ -87,7 +88,7 @@ export default async function LearnCoursePage({ params }: { params: Promise<{ sl
       modules={serializedModules}
       currentLessonId={currentLessonId}
       userProgress={userProgress}
-      hasQuiz={!!course.quiz}
+      hasQuiz={course.quizzes.some((quiz) => quiz.kind === "LEGACY")}
     />
   );
 }

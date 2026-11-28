@@ -31,7 +31,10 @@ interface Product {
   descriptionAr: string | null;
   images: string[];
   price: number | null;
+  priceIndividual: number | null;
+  salesMode: "CART" | "QUOTE" | "BOTH";
   stockStatus: string;
+  stock: number | null;
   certifications: string[];
   specifications: Record<string, string>;
   isFeatured: boolean;
@@ -55,6 +58,8 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailC
   });
   const [quoteSubmitting, setQuoteSubmitting] = useState(false);
   const [quoteSubmitted, setQuoteSubmitted] = useState(false);
+  const [cartAdding, setCartAdding] = useState(false);
+  const [cartAdded, setCartAdded] = useState(false);
 
   const title = locale === "ar" ? product.titleAr : product.titleFr;
   const shortDesc = locale === "ar" ? product.shortDescAr : product.shortDescFr;
@@ -78,6 +83,21 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailC
       out_of_stock: "bg-slate-100 text-slate-600 border-slate-200",
     };
     return classes[status] || classes.in_stock;
+  };
+
+  const handleAddToCart = async () => {
+    setCartAdding(true);
+    setCartAdded(false);
+    try {
+      const response = await fetch("/api/cart", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ productId: product.id, quantity: 1 }),
+      });
+      if (response.ok) setCartAdded(true);
+    } finally {
+      setCartAdding(false);
+    }
   };
 
   const handleSubmitQuote = async (e: React.FormEvent) => {
@@ -238,12 +258,29 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailC
 
                 {/* CTAs */}
                 <div className="mt-5 flex flex-col gap-3">
-                  <a
-                    href="#quote-form"
-                    className="rounded-full bg-[#073022] py-3.5 text-center text-sm font-bold text-white hover:bg-[#0a4030] transition-all shadow-md"
-                  >
-                    {t.common.requestQuote}
-                  </a>
+                  {product.salesMode !== "QUOTE" && (
+                    <button
+                      onClick={handleAddToCart}
+                      disabled={cartAdding || product.stockStatus === "out_of_stock" || product.stock === 0}
+                      className="rounded-full bg-[#073022] py-3.5 text-center text-sm font-bold text-white hover:bg-[#0a4030] transition-all shadow-md disabled:opacity-50"
+                      data-testid={`add-to-cart-${product.id}`}
+                    >
+                      {cartAdding
+                        ? (locale === "ar" ? "جاري الإضافة..." : "Ajout...")
+                        : cartAdded
+                          ? (locale === "ar" ? "تمت الإضافة" : "Ajouté au panier")
+                          : (locale === "ar" ? "أضف إلى السلة" : "Ajouter au panier")}
+                    </button>
+                  )}
+                  {product.salesMode !== "CART" && (
+                    <a
+                      href="#quote-form"
+                      className="rounded-full border-2 border-[#073022] py-3.5 text-center text-sm font-bold text-[#073022] hover:bg-[#073022] hover:text-white transition-all"
+                      data-testid={`request-quote-${product.id}`}
+                    >
+                      {t.common.requestQuote}
+                    </a>
+                  )}
                   <WhatsAppButton
                     text={locale === "ar" ? "استفسر عبر واتساب" : "Demande via WhatsApp"}
                     message={`Bonjour HSE BRIDGE, je suis intéressé par le produit : ${product.titleFr}. Pouvez-vous me communiquer votre meilleur prix ?`}
@@ -315,6 +352,7 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailC
         </section>
 
         {/* Quote Request Form */}
+        {product.salesMode !== "CART" && (
         <section id="quote-form" className="bg-[#073022] py-16 px-6">
           <div className="mx-auto max-w-3xl">
             <div className="text-center mb-8">
@@ -427,6 +465,7 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailC
             </div>
           </div>
         </section>
+        )}
 
         {/* Related Products */}
         {relatedProducts.length > 0 && (
