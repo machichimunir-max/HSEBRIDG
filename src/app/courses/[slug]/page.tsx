@@ -8,8 +8,17 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ s
   const { slug } = await params;
   const currentUser = await getCurrentUser();
 
-  if (slug === "hse-fondamentaux-chantier" || slug === "prevention-risques-incendie") {
-    redirect("/formations/hse-complete");
+  // Redirect old standalone courses to Formation HSE complète
+  const OLD_COURSE_REDIRECTS: Record<string, string> = {
+    "animateur-hse-30h": "formation-hse-complete",
+    "supervisor-hse-40h": "formation-hse-complete",
+    "responsable-hse-60h": "formation-hse-complete",
+    "hse-fondamentaux-chantier": "formation-hse-complete",
+    "prevention-risques-incendie": "formation-hse-complete",
+  };
+
+  if (OLD_COURSE_REDIRECTS[slug]) {
+    redirect(`/courses/${OLD_COURSE_REDIRECTS[slug]}`);
   }
 
   const course = await prisma.course.findUnique({

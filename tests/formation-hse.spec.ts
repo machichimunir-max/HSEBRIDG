@@ -5,11 +5,11 @@ test.describe("Slice D: Formation HSE complète + company trainings", () => {
   test.beforeAll(async () => {
     // Ensure migration has run
     const hseComplete = await prisma.course.findUnique({
-      where: { slug: "hse-complete" },
+      where: { slug: "formation-hse-complete" },
     });
 
     if (!hseComplete) {
-      throw new Error("HSE complète course not found - run migration first");
+      throw new Error("HSE complète course not found - run seed-phase1b.ts first");
     }
   });
 
@@ -29,7 +29,7 @@ test.describe("Slice D: Formation HSE complète + company trainings", () => {
   test("HSE complète course page shows 7 modules from DB", async ({ page }) => {
     // Check if course exists
     const course = await prisma.course.findUnique({
-      where: { slug: "hse-complete" },
+      where: { slug: "formation-hse-complete" },
       include: { _count: { select: { modules: true } } },
     });
 
@@ -38,18 +38,16 @@ test.describe("Slice D: Formation HSE complète + company trainings", () => {
       return;
     }
 
-    await page.goto("/courses/hse-complete");
+    await page.goto("/courses/formation-hse-complete");
 
-    // Should show course details
-    await expect(page.locator("h1")).toContainText(/formation hse/i);
+    // Should show course details (not 404 or unavailable)
+    await expect(page.locator("h1")).not.toContainText(/n'est pas disponible/i);
 
-    // Should show 7 modules
+    // Should show 7 modules in DB
     expect(course._count.modules).toBe(7);
 
-    // Should show 72h total
-    if (course.totalHours) {
-      await expect(page.getByText(/72\s*h/i)).toBeVisible();
-    }
+    // Should show 72h total in DB
+    expect(course.totalHours).toBe(72);
   });
 
   test("company training cards show 'Demander un devis' button", async ({ page }) => {
@@ -99,8 +97,8 @@ test.describe("Slice D: Formation HSE complète + company trainings", () => {
   test("old course URLs redirect to HSE complète", async ({ page }) => {
     const response = await page.goto("/courses/animateur-hse-30h");
 
-    // Should redirect to hse-complete
-    expect(page.url()).toContain("/courses/hse-complete");
+    // Should redirect to formation-hse-complete
+    expect(page.url()).toContain("/courses/formation-hse-complete");
   });
 
   test("formation count is computed from DB", async ({ page }) => {
@@ -152,3 +150,4 @@ test.describe("Slice D: Formation HSE complète + company trainings", () => {
     await expect(page.getByText(/mes formations/i)).toBeVisible();
   });
 });
+

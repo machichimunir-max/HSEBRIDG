@@ -18,7 +18,7 @@ async function migrateSliceD() {
 
   // Check if HSE complète course exists
   const hseComplete = await prisma.course.findUnique({
-    where: { slug: "hse-complete" },
+    where: { slug: "formation-hse-complete" },
     include: { _count: { select: { modules: true } } },
   });
 
@@ -115,6 +115,20 @@ async function migrateSliceD() {
   console.log(`  - Audience: ${hseComplete.audience}`);
   console.log(`  - Modules: ${hseComplete._count.modules}`);
 
+  // Publish the HSE complète course if not already published
+  if (!hseComplete.isPublished) {
+    console.log("\n4. Publishing Formation HSE complète:");
+    if (!dryRun) {
+      await prisma.course.update({
+        where: { id: hseComplete.id },
+        data: { isPublished: true },
+      });
+      console.log("  ✓ Course published");
+    } else {
+      console.log("  - Would publish the course");
+    }
+  }
+
   console.log(dryRun ? "\n=== DRY RUN COMPLETE ===" : "\n=== MIGRATION COMPLETE ===");
 }
 
@@ -126,3 +140,4 @@ migrateSliceD()
   .finally(async () => {
     await prisma.$disconnect();
   });
+
