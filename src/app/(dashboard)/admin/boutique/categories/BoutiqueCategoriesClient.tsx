@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useI18n } from "@/lib/i18n/I18nContext";
 import { BoutiqueIcon, SafetyShieldIcon } from "@/components/icons/HseIcons";
+import { ImageUploadField } from "@/components/admin/ImageUploadField";
 
 interface ProductCategory {
   id: string;
@@ -12,6 +13,8 @@ interface ProductCategory {
   descriptionFr: string | null;
   descriptionAr: string | null;
   icon: string | null;
+  coverImage: string | null;
+  coverUpdatedAt: Date | null;
   order: number;
   isVisible: boolean;
   _count: {
@@ -23,9 +26,25 @@ interface BoutiqueCategoriesClientProps {
   categories: ProductCategory[];
 }
 
-export function BoutiqueCategoriesClient({ categories }: BoutiqueCategoriesClientProps) {
+export function BoutiqueCategoriesClient({ categories: initialCategories }: BoutiqueCategoriesClientProps) {
   const { t, locale } = useI18n();
   const isRtl = locale === "ar";
+  const [categories, setCategories] = useState(initialCategories);
+  const [expandedCategory, setExpandedCategory] = useState<string | null>(null);
+
+  const refreshCategory = async (categoryId: string) => {
+    try {
+      const response = await fetch(`/api/admin/boutique/categories/${categoryId}`);
+      if (!response.ok) return;
+
+      const updated = await response.json();
+      setCategories((prev) =>
+        prev.map((cat) => (cat.id === categoryId ? { ...cat, ...updated } : cat))
+      );
+    } catch (error) {
+      console.error("Failed to refresh category:", error);
+    }
+  };
 
   return (
     <div className="mx-auto max-w-7xl">
@@ -66,54 +85,96 @@ export function BoutiqueCategoriesClient({ categories }: BoutiqueCategoriesClien
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {categories.map((category, idx) => (
-          <div
-            key={category.id}
-            className="rounded-2xl border border-slate-800 bg-slate-900/50 p-6 hover:border-slate-700 transition-all"
-          >
-            <div className="flex items-start justify-between gap-3 mb-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#073022] text-[#FDCD1A]">
-                <SafetyShieldIcon className="w-6 h-6" />
-              </div>
-              <div className="flex flex-col items-end gap-1">
-                <span className="text-xs font-bold text-slate-500 bg-slate-800 px-2 py-1 rounded-full">
-                  #{category.order}
-                </span>
-                {category.isVisible ? (
-                  <span className="text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2 py-1 rounded-full">
-                    {isRtl ? "مرئي" : "Visible"}
-                  </span>
-                ) : (
+        {categories.map((category, idx) => {
+          const isExpanded = expandedCategory === category.id;
+          const categoryTitle = isRtl ? category.titleAr : category.titleFr;
+          const defaultImage = `/images/boutique/categories/${category.slug}.svg`;
+
+          return (
+            <div
+              key={category.id}
+              className="rounded-2xl border border-slate-800 bg-slate-900/50 p-6 hover:border-slate-700 transition-all"
+              data-testid={`category-card-${category.slug}`}
+            >
+              <div className="flex items-start justify-between gap-3 mb-4">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#073022] text-[#FDCD1A]">
+                  <SafetyShieldIcon className="w-6 h-6" />
+                </div>
+                <div className="flex flex-col items-end gap-1">
                   <span className="text-xs font-bold text-slate-500 bg-slate-800 px-2 py-1 rounded-full">
-                    {isRtl ? "مخفي" : "Caché"}
+                    #{category.order}
                   </span>
-                )}
+                  {category.isVisible ? (
+                    <span className="text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2 py-1 rounded-full">
+                      {isRtl ? "مرئي" : "Visible"}
+                    </span>
+                  ) : (
+                    <span className="text-xs font-bold text-slate-500 bg-slate-800 px-2 py-1 rounded-full">
+                      {isRtl ? "مخفي" : "Caché"}
+                    </span>
+                  )}
+                </div>
               </div>
-            </div>
 
-            <h3 className="text-lg font-bold text-white mb-1">
-              {isRtl ? category.titleAr : category.titleFr}
-            </h3>
+              <h3 className="text-lg font-bold text-white mb-1">
+                {categoryTitle}
+              </h3>
 
-            <p className="text-sm text-slate-400 leading-relaxed mb-4">
-              {isRtl ? category.descriptionAr : category.descriptionFr}
-            </p>
+              <p className="text-sm text-slate-400 leading-relaxed mb-4">
+                {isRtl ? category.descriptionAr : category.descriptionFr}
+              </p>
 
-            <div className="pt-4 border-t border-slate-800 flex items-center justify-between">
-              <div className="text-xs text-slate-500">
-                <span className="font-semibold text-slate-400">{category._count.products}</span> {isRtl ? "منتج" : "produit(s)"}
+              <div className="pt-4 border-t border-slate-800 flex items-center justify-between mb-4">
+                <div className="text-xs text-slate-500">
+                  <span className="font-semibold text-slate-400">{category._count.products}</span> {isRtl ? "منتج" : "produit(s)"}
+                </div>
+                <a
+                  href={`/boutique#${category.slug}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs font-semibold text-[#FDCD1A] hover:text-[#e5b917] transition-colors"
+                >
+                  {isRtl ? "عرض العام ←" : "Voir public →"}
+                </a>
               </div>
-              <a
-                href={`/boutique#${category.slug}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-xs font-semibold text-[#FDCD1A] hover:text-[#e5b917] transition-colors"
+
+              {/* Cover Image Management */}
+              <button
+                onClick={() => setExpandedCategory(isExpanded ? null : category.id)}
+                className="w-full rounded-lg border border-slate-700 bg-slate-800/50 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 transition-colors mb-3"
+                data-testid={`toggle-cover-${category.slug}`}
               >
-                {isRtl ? "عرض العام ←" : "Voir public →"}
-              </a>
+                {isExpanded
+                  ? isRtl
+                    ? "إخفاء إدارة الصورة"
+                    : "Masquer l'image"
+                  : isRtl
+                  ? "إدارة صورة الغلاف"
+                  : "Gérer l'image de couverture"}
+              </button>
+
+              {isExpanded && (
+                <div className="mt-4 p-4 rounded-xl bg-slate-800/30 border border-slate-700" data-testid={`cover-manager-${category.slug}`}>
+                  <ImageUploadField
+                    currentImage={
+                      category.coverImage
+                        ? `/api/images/covers/${category.coverImage}${
+                            category.coverUpdatedAt
+                              ? `?v=${new Date(category.coverUpdatedAt).getTime()}`
+                              : ""
+                          }`
+                        : null
+                    }
+                    defaultImage={defaultImage}
+                    categoryName={categoryTitle}
+                    categoryId={category.id}
+                    onUploadSuccess={() => refreshCategory(category.id)}
+                  />
+                </div>
+              )}
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       <div className="mt-8 rounded-2xl border border-amber-500/30 bg-amber-500/5 p-6 text-center">

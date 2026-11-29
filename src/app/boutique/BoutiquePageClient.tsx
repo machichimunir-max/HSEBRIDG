@@ -17,6 +17,8 @@ interface Category {
   descriptionFr: string | null;
   descriptionAr: string | null;
   image: string | null;
+  coverImage: string | null;
+  coverUpdatedAt: string | null;
   _count: { products: number };
 }
 
@@ -161,16 +163,26 @@ export function BoutiquePageClient({ categories }: BoutiquePageClientProps) {
               const catTitle = locale === "ar" ? cat.titleAr : cat.titleFr;
               const catDesc = locale === "ar" ? cat.descriptionAr : cat.descriptionFr;
 
+              // Use coverImage if available, fallback to legacy image field, then default SVG
+              const coverImageUrl = cat.coverImage
+                ? `/api/images/covers/${cat.coverImage}${
+                    cat.coverUpdatedAt ? `?v=${new Date(cat.coverUpdatedAt).getTime()}` : ""
+                  }`
+                : cat.image || `/images/boutique/categories/${cat.slug}.svg`;
+
+              const hasCoverImage = !!cat.coverImage || !!cat.image;
+
               return (
                 <div
                   key={cat.id}
                   className="flex flex-col justify-between rounded-3xl border border-slate-200 bg-white shadow-md hover:shadow-xl transition-all duration-300 hover:border-[#073022] group overflow-hidden"
+                  data-testid={`category-card-${cat.slug}`}
                 >
                   {/* Category Image */}
-                  {cat.image && (
+                  {hasCoverImage && (
                     <div className="relative h-48 w-full overflow-hidden bg-slate-100">
                       <img
-                        src={cat.image}
+                        src={coverImageUrl}
                         alt={catTitle}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
@@ -184,7 +196,7 @@ export function BoutiquePageClient({ categories }: BoutiquePageClientProps) {
                   )}
 
                   <div className="p-6 flex flex-col flex-1">
-                    {!cat.image && (
+                    {!hasCoverImage && (
                       <div className="flex items-center justify-between gap-2 mb-4">
                         <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#073022] text-[#FDCD1A] group-hover:bg-[#FDCD1A] group-hover:text-[#0A0A0A] transition-colors">
                           <SafetyShieldIcon className="w-6 h-6" />
@@ -202,7 +214,7 @@ export function BoutiquePageClient({ categories }: BoutiquePageClientProps) {
                       </div>
                     )}
 
-                    {!cat.image && (
+                    {!hasCoverImage && (
                       <h3 className="text-lg font-bold text-[#0A0A0A] group-hover:text-[#073022] transition-colors mb-2">
                         {catTitle}
                       </h3>

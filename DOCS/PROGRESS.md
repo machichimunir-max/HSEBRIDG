@@ -661,3 +661,12 @@ Previous session marked tasks as "done" when only models/placeholders existed. R
 - `npm run build` (passed)
 - Production `/boutique` page responded 200; category grid visually checked.
 **Issues**: None.
+
+### Admin-editable boutique category covers
+**Status**: done
+**Completed**: 2026-11-29
+**Schema changes**: Added nullable `ProductCategory.coverImage` and `coverUpdatedAt` fields.
+**Implementation**: Added ADMIN-only upload/reset APIs, local image storage, and admin/public cover-image UI.
+**Tests**: Prisma schema push/generation, TypeScript check, and category-cover Playwright group (18/18 passed).
+**Issues**: None.
+

@@ -10,5 +10,13 @@ export default async function BoutiquePage() {
     orderBy: { order: "asc" },
   });
 
-  return <BoutiquePageClient categories={categories} />;
+  // Serialize dates for client
+  const serializedCategories = categories.map((cat) => ({
+    ...cat,
+    coverUpdatedAt: cat.coverUpdatedAt ? cat.coverUpdatedAt.toISOString() : null,
+    createdAt: cat.createdAt.toISOString(),
+    updatedAt: cat.updatedAt.toISOString(),
+  }));
+
+  return <BoutiquePageClient categories={serializedCategories} />;
 }
