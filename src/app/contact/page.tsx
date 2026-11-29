@@ -27,9 +27,9 @@ export default function ContactPage() {
     setSubmitted(true);
   };
 
-  const phone = settings?.contactPhone || "+212 6 00 00 00 00";
+  const phone = settings?.phoneDisplay || "+212 6 00 00 00 00";
   const email = settings?.contactEmail || "contact@hsebridge.ma";
-  const address = settings?.address || "Casablanca, Maroc";
+  const address = "Casablanca, Maroc";
   const whatsappNumber = settings?.whatsappNumber || "212600000000";
 
   return (

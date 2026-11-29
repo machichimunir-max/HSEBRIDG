@@ -3,13 +3,15 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 
 export interface SiteSettings {
-  siteName: string;
-  contactEmail: string | null;
-  contactPhone: string | null;
-  whatsappNumber: string | null;
-  address: string | null;
+  whatsappNumber: string;
+  phoneDisplay: string;
+  contactEmail: string;
+  websiteUrl: string;
   instagramUrl: string | null;
-  linkedinUrl: string | null;
+  tiktokUrl: string | null;
+  facebookUrl: string | null;
+  whatsappMessageFr: string;
+  whatsappMessageAr: string;
 }
 
 interface SettingsContextType {
@@ -29,18 +31,10 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     async function fetchSettings() {
       try {
-        const res = await fetch("/api/admin/settings");
+        const res = await fetch("/api/settings", { cache: "no-store" });
         if (res.ok) {
           const data = await res.json();
-          setSettings({
-            siteName: data.siteName || "HSE BRIDGE",
-            contactEmail: data.contactEmail,
-            contactPhone: data.contactPhone,
-            whatsappNumber: data.whatsappNumber,
-            address: data.address,
-            instagramUrl: data.instagramUrl,
-            linkedinUrl: data.linkedinUrl,
-          });
+          setSettings(data);
         }
       } catch (err) {
         console.error("Failed to fetch settings:", err);

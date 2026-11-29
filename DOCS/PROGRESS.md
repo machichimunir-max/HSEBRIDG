@@ -670,3 +670,11 @@ Previous session marked tasks as "done" when only models/placeholders existed. R
 **Tests**: Prisma schema push/generation, TypeScript check, and category-cover Playwright group (18/18 passed).
 **Issues**: None.
 
+### Admin-editable site settings
+**Status**: done
+**Completed**: 2026-11-29
+**Schema changes**: Added the `SiteSettings` singleton model for contact, WhatsApp, and social-link values.
+**Implementation**: Added settings seed, validation/admin APIs, cache revalidation, and public settings consumption.
+**Tests**: Settings seed, TypeScript check, and site-settings Playwright group (21/21 passed).
+**Issues**: None.
+

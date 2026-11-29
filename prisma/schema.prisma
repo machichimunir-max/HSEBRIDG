@@ -556,6 +556,23 @@ model ProductCategory {
   @@index([isVisible, order])
 }
 
+model SiteSettings {
+  id                String   @id @default("singleton")
+  whatsappNumber    String   @default("212708787488")
+  phoneDisplay      String   @default("+212 (0)7 08 78 74 88")
+  contactEmail      String   @default("hsebridge0@gmail.com")
+  websiteUrl        String   @default("https://qhsebridge.com")
+  instagramUrl      String?
+  tiktokUrl         String?
+  facebookUrl       String?
+  whatsappMessageFr String   @default("Bonjour HSE BRIDGE, j'ai une question.")
+  whatsappMessageAr String   @default("مرحباً HSE BRIDGE، لدي سؤال.")
+  updatedAt         DateTime @updatedAt
+  updatedBy         String?
+
+  @@map("site_settings")
+}
+
 model Product {
   id              String           @id @default(cuid())
   categoryId      String

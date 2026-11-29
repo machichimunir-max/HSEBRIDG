@@ -2,29 +2,33 @@
 
 import { useState, useEffect } from "react";
 import { useI18n } from "@/lib/i18n/I18nContext";
-import { SettingsIcon } from "@/components/icons/HseIcons";
-import { AlertCircleIcon, CheckCircleIcon, LoaderIcon } from "@/components/icons/HseIcons";
+import { SettingsIcon, AlertCircleIcon, CheckCircleIcon, LoaderIcon } from "@/components/icons/HseIcons";
 
 interface SiteSettings {
   id: string;
-  siteName: string;
-  contactEmail: string | null;
-  contactPhone: string | null;
-  whatsappNumber: string | null;
-  address: string | null;
+  whatsappNumber: string;
+  phoneDisplay: string;
+  contactEmail: string;
+  websiteUrl: string;
   instagramUrl: string | null;
-  linkedinUrl: string | null;
-  updatedAt: Date | string;
+  tiktokUrl: string | null;
+  facebookUrl: string | null;
+  whatsappMessageFr: string;
+  whatsappMessageAr: string;
+  updatedAt: string;
+  updatedBy: string | null;
 }
 
 interface FormData {
-  siteName: string;
-  contactEmail: string;
-  contactPhone: string;
   whatsappNumber: string;
-  address: string;
+  phoneDisplay: string;
+  contactEmail: string;
+  websiteUrl: string;
   instagramUrl: string;
-  linkedinUrl: string;
+  tiktokUrl: string;
+  facebookUrl: string;
+  whatsappMessageFr: string;
+  whatsappMessageAr: string;
 }
 
 interface Toast {
@@ -36,13 +40,15 @@ export default function AdminSettingsPage() {
   const { t, isRtl, locale } = useI18n();
   const [settings, setSettings] = useState<SiteSettings | null>(null);
   const [formData, setFormData] = useState<FormData>({
-    siteName: "",
-    contactEmail: "",
-    contactPhone: "",
     whatsappNumber: "",
-    address: "",
+    phoneDisplay: "",
+    contactEmail: "",
+    websiteUrl: "",
     instagramUrl: "",
-    linkedinUrl: "",
+    tiktokUrl: "",
+    facebookUrl: "",
+    whatsappMessageFr: "",
+    whatsappMessageAr: "",
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -59,13 +65,15 @@ export default function AdminSettingsPage() {
         const data = await res.json();
         setSettings(data);
         setFormData({
-          siteName: data.siteName || "",
-          contactEmail: data.contactEmail || "",
-          contactPhone: data.contactPhone || "",
           whatsappNumber: data.whatsappNumber || "",
-          address: data.address || "",
+          phoneDisplay: data.phoneDisplay || "",
+          contactEmail: data.contactEmail || "",
+          websiteUrl: data.websiteUrl || "",
           instagramUrl: data.instagramUrl || "",
-          linkedinUrl: data.linkedinUrl || "",
+          tiktokUrl: data.tiktokUrl || "",
+          facebookUrl: data.facebookUrl || "",
+          whatsappMessageFr: data.whatsappMessageFr || "",
+          whatsappMessageAr: data.whatsappMessageAr || "",
         });
       }
     } catch (err) {
@@ -82,7 +90,7 @@ export default function AdminSettingsPage() {
 
     try {
       const res = await fetch("/api/admin/settings", {
-        method: "PATCH",
+        method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
       });
@@ -90,13 +98,17 @@ export default function AdminSettingsPage() {
       if (res.ok) {
         const data = await res.json();
         setSettings(data);
-        setToast({ type: "success", message: t.admin.settingsSaveSuccess });
+        setToast({
+          type: "success",
+          message: locale === "ar" ? "تم حفظ الإعدادات بنجاح" : "Paramètres sauvegardés avec succès",
+        });
       } else {
         const error = await res.json();
-        throw new Error(error.message || t.admin.settingsSaveError);
+        throw new Error(error.error || "Failed to save");
       }
     } catch (err) {
-      setToast({ type: "error", message: t.admin.settingsSaveError });
+      const message = err instanceof Error ? err.message : (locale === "ar" ? "فشل الحفظ" : "Échec de la sauvegarde");
+      setToast({ type: "error", message });
     } finally {
       setSaving(false);
     }
@@ -106,9 +118,12 @@ export default function AdminSettingsPage() {
     setFormData((prev) => ({ ...prev, [field]: value }));
   }
 
-  function showInputError(value: string) {
-    return value && !value.trim();
-  }
+  // Live preview of WhatsApp link
+  const whatsappPreviewUrl = formData.whatsappNumber
+    ? `https://wa.me/${formData.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(
+        locale === "ar" ? formData.whatsappMessageAr : formData.whatsappMessageFr
+      )}`
+    : "";
 
   if (loading) {
     return (
@@ -117,7 +132,9 @@ export default function AdminSettingsPage() {
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#073022] text-[#FDCD1A]">
             <SettingsIcon className="w-6 h-6" />
           </div>
-          <h1 className="text-3xl font-bold text-white">{t.admin.settingsPageTitle}</h1>
+          <h1 className="text-3xl font-bold text-white">
+            {locale === "ar" ? "إعدادات الموقع" : "Paramètres du site"}
+          </h1>
         </div>
         <div className="flex items-center justify-center h-64">
           <LoaderIcon className="w-8 h-8 text-[#FDCD1A] animate-spin" />
@@ -127,15 +144,21 @@ export default function AdminSettingsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl">
+    <div className="mx-auto max-w-7xl" data-testid="site-settings-page">
       <div className="mb-6">
         <div className="flex items-center gap-3 mb-2">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#073022] text-[#FDCD1A]">
             <SettingsIcon className="w-6 h-6" />
           </div>
-          <h1 className="text-3xl font-bold text-white">{t.admin.settingsPageTitle}</h1>
+          <h1 className="text-3xl font-bold text-white">
+            {locale === "ar" ? "إعدادات الموقع" : "Paramètres du site"}
+          </h1>
         </div>
-        <p className="mt-1 text-sm text-slate-400">{t.admin.settingsPageDesc}</p>
+        <p className="mt-1 text-sm text-slate-400">
+          {locale === "ar"
+            ? "إدارة معلومات الاتصال ووسائل التواصل الاجتماعي"
+            : "Gérer les coordonnées et réseaux sociaux"}
+        </p>
       </div>
 
       {toast && (
@@ -146,6 +169,7 @@ export default function AdminSettingsPage() {
               : "bg-red-900/30 border border-red-700 text-red-300"
           } animate-slide-in`}
           role="alert"
+          data-testid="settings-toast"
         >
           {toast.type === "success" ? (
             <CheckCircleIcon className="w-5 h-5 flex-shrink-0" />
@@ -157,70 +181,16 @@ export default function AdminSettingsPage() {
       )}
 
       <form onSubmit={handleSave} className="space-y-6">
-        {/* General Section */}
-        <section className="rounded-2xl border border-slate-700 bg-slate-900/50 p-6">
-          <h2 className="mb-4 text-lg font-semibold text-white flex items-center gap-2">
-            <SettingsIcon className="w-5 h-5 text-[#FDCD1A]" />
-            {t.admin.settingsGeneralSection}
-          </h2>
-          <div className="grid gap-4 md:grid-cols-2">
-            <div>
-              <label htmlFor="siteName" className="block mb-1 text-sm font-medium text-slate-300">
-                {t.admin.settingsSiteName} <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                id="siteName"
-                name="siteName"
-                value={formData.siteName}
-                onChange={(e) => handleChange("siteName", e.target.value)}
-                className={`w-full rounded-xl border px-4 py-3 bg-slate-800 text-white placeholder-slate-500 focus:border-[#FDCD1A] focus:outline-none focus:ring-1 focus:ring-[#FDCD1A] transition-colors ${
-                  showInputError(formData.siteName) ? "border-red-500" : "border-slate-600"
-                }`}
-                required
-              />
-            </div>
-          </div>
-        </section>
-
         {/* Contact Section */}
         <section className="rounded-2xl border border-slate-700 bg-slate-900/50 p-6">
           <h2 className="mb-4 text-lg font-semibold text-white flex items-center gap-2">
             <SettingsIcon className="w-5 h-5 text-[#FDCD1A]" />
-            {t.admin.settingsContactSection}
+            {locale === "ar" ? "معلومات الاتصال" : "Coordonnées"}
           </h2>
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            <div>
-              <label htmlFor="contactEmail" className="block mb-1 text-sm font-medium text-slate-300">
-                {t.admin.settingsContactEmail}
-              </label>
-              <input
-                type="email"
-                id="contactEmail"
-                name="contactEmail"
-                value={formData.contactEmail}
-                onChange={(e) => handleChange("contactEmail", e.target.value)}
-                className="w-full rounded-xl border border-slate-600 px-4 py-3 bg-slate-800 text-white placeholder-slate-500 focus:border-[#FDCD1A] focus:outline-none focus:ring-1 focus:ring-[#FDCD1A] transition-colors"
-                placeholder="contact@hse-bridge.com"
-              />
-            </div>
-            <div>
-              <label htmlFor="contactPhone" className="block mb-1 text-sm font-medium text-slate-300">
-                {t.admin.settingsContactPhone}
-              </label>
-              <input
-                type="tel"
-                id="contactPhone"
-                name="contactPhone"
-                value={formData.contactPhone}
-                onChange={(e) => handleChange("contactPhone", e.target.value)}
-                className="w-full rounded-xl border border-slate-600 px-4 py-3 bg-slate-800 text-white placeholder-slate-500 focus:border-[#FDCD1A] focus:outline-none focus:ring-1 focus:ring-[#FDCD1A] transition-colors"
-                placeholder="+212 5 XX XX XX XX"
-              />
-            </div>
+          <div className="grid gap-4 md:grid-cols-2">
             <div>
               <label htmlFor="whatsappNumber" className="block mb-1 text-sm font-medium text-slate-300">
-                {t.admin.settingsWhatsappNumber}
+                {locale === "ar" ? "رقم WhatsApp" : "Numéro WhatsApp"} <span className="text-red-500">*</span>
               </label>
               <input
                 type="tel"
@@ -229,62 +199,189 @@ export default function AdminSettingsPage() {
                 value={formData.whatsappNumber}
                 onChange={(e) => handleChange("whatsappNumber", e.target.value)}
                 className="w-full rounded-xl border border-slate-600 px-4 py-3 bg-slate-800 text-white placeholder-slate-500 focus:border-[#FDCD1A] focus:outline-none focus:ring-1 focus:ring-[#FDCD1A] transition-colors"
-                placeholder="+212 6 XX XX XX XX"
+                placeholder="07 08 78 74 88"
+                required
+                data-testid="whatsapp-number-input"
+              />
+              <p className="mt-1 text-xs text-slate-500">
+                {locale === "ar" ? "مثال: 07 08 78 74 88 أو +212708787488" : "Ex: 07 08 78 74 88 ou +212708787488"}
+              </p>
+            </div>
+
+            <div>
+              <label htmlFor="phoneDisplay" className="block mb-1 text-sm font-medium text-slate-300">
+                {locale === "ar" ? "رقم الهاتف (عرض)" : "Téléphone (affichage)"} <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                id="phoneDisplay"
+                name="phoneDisplay"
+                value={formData.phoneDisplay}
+                onChange={(e) => handleChange("phoneDisplay", e.target.value)}
+                className="w-full rounded-xl border border-slate-600 px-4 py-3 bg-slate-800 text-white placeholder-slate-500 focus:border-[#FDCD1A] focus:outline-none focus:ring-1 focus:ring-[#FDCD1A] transition-colors"
+                placeholder="+212 (0)7 08 78 74 88"
+                required
+                data-testid="phone-display-input"
               />
             </div>
-            <div className="md:col-span-2 lg:col-span-3">
-              <label htmlFor="address" className="block mb-1 text-sm font-medium text-slate-300">
-                {t.admin.settingsAddress}
+
+            <div>
+              <label htmlFor="contactEmail" className="block mb-1 text-sm font-medium text-slate-300">
+                {locale === "ar" ? "البريد الإلكتروني" : "Email"} <span className="text-red-500">*</span>
               </label>
-              <textarea
-                id="address"
-                name="address"
-                value={formData.address}
-                onChange={(e) => handleChange("address", e.target.value)}
-                rows={3}
-                className="w-full rounded-xl border border-slate-600 px-4 py-3 bg-slate-800 text-white placeholder-slate-500 focus:border-[#FDCD1A] focus:outline-none focus:ring-1 focus:ring-[#FDCD1A] transition-colors resize-none"
-                placeholder="123 Rue de l'Industrie, Casablanca, Maroc"
+              <input
+                type="email"
+                id="contactEmail"
+                name="contactEmail"
+                value={formData.contactEmail}
+                onChange={(e) => handleChange("contactEmail", e.target.value)}
+                className="w-full rounded-xl border border-slate-600 px-4 py-3 bg-slate-800 text-white placeholder-slate-500 focus:border-[#FDCD1A] focus:outline-none focus:ring-1 focus:ring-[#FDCD1A] transition-colors"
+                placeholder="hsebridge0@gmail.com"
+                required
+                data-testid="email-input"
               />
+            </div>
+
+            <div>
+              <label htmlFor="websiteUrl" className="block mb-1 text-sm font-medium text-slate-300">
+                {locale === "ar" ? "موقع الويب" : "Site web"} <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="url"
+                id="websiteUrl"
+                name="websiteUrl"
+                value={formData.websiteUrl}
+                onChange={(e) => handleChange("websiteUrl", e.target.value)}
+                className="w-full rounded-xl border border-slate-600 px-4 py-3 bg-slate-800 text-white placeholder-slate-500 focus:border-[#FDCD1A] focus:outline-none focus:ring-1 focus:ring-[#FDCD1A] transition-colors"
+                placeholder="https://qhsebridge.com"
+                required
+                data-testid="website-input"
+              />
+              <p className="mt-1 text-xs text-slate-500">
+                {locale === "ar" ? "يجب أن يبدأ بـ https://" : "Doit commencer par https://"}
+              </p>
             </div>
           </div>
         </section>
 
-        {/* Social Section */}
+        {/* Social Media Section */}
         <section className="rounded-2xl border border-slate-700 bg-slate-900/50 p-6">
           <h2 className="mb-4 text-lg font-semibold text-white flex items-center gap-2">
             <SettingsIcon className="w-5 h-5 text-[#FDCD1A]" />
-            {t.admin.settingsSocialSection}
+            {locale === "ar" ? "وسائل التواصل الاجتماعي" : "Réseaux sociaux"}
           </h2>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-3">
             <div>
               <label htmlFor="instagramUrl" className="block mb-1 text-sm font-medium text-slate-300">
-                {t.admin.settingsInstagramUrl}
+                Instagram
               </label>
               <input
-                type="url"
+                type="text"
                 id="instagramUrl"
                 name="instagramUrl"
                 value={formData.instagramUrl}
                 onChange={(e) => handleChange("instagramUrl", e.target.value)}
                 className="w-full rounded-xl border border-slate-600 px-4 py-3 bg-slate-800 text-white placeholder-slate-500 focus:border-[#FDCD1A] focus:outline-none focus:ring-1 focus:ring-[#FDCD1A] transition-colors"
-                placeholder="https://instagram.com/hsebridge"
+                placeholder="hse_bridge0"
+                data-testid="instagram-input"
               />
+              <p className="mt-1 text-xs text-slate-500">
+                {locale === "ar" ? "مقبض أو رابط كامل" : "Handle ou lien complet"}
+              </p>
             </div>
+
             <div>
-              <label htmlFor="linkedinUrl" className="block mb-1 text-sm font-medium text-slate-300">
-                {t.admin.settingsLinkedinUrl}
+              <label htmlFor="tiktokUrl" className="block mb-1 text-sm font-medium text-slate-300">
+                TikTok
               </label>
               <input
-                type="url"
-                id="linkedinUrl"
-                name="linkedinUrl"
-                value={formData.linkedinUrl}
-                onChange={(e) => handleChange("linkedinUrl", e.target.value)}
+                type="text"
+                id="tiktokUrl"
+                name="tiktokUrl"
+                value={formData.tiktokUrl}
+                onChange={(e) => handleChange("tiktokUrl", e.target.value)}
                 className="w-full rounded-xl border border-slate-600 px-4 py-3 bg-slate-800 text-white placeholder-slate-500 focus:border-[#FDCD1A] focus:outline-none focus:ring-1 focus:ring-[#FDCD1A] transition-colors"
-                placeholder="https://linkedin.com/company/hsebridge"
+                placeholder="@hsebridge"
+                data-testid="tiktok-input"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="facebookUrl" className="block mb-1 text-sm font-medium text-slate-300">
+                Facebook
+              </label>
+              <input
+                type="text"
+                id="facebookUrl"
+                name="facebookUrl"
+                value={formData.facebookUrl}
+                onChange={(e) => handleChange("facebookUrl", e.target.value)}
+                className="w-full rounded-xl border border-slate-600 px-4 py-3 bg-slate-800 text-white placeholder-slate-500 focus:border-[#FDCD1A] focus:outline-none focus:ring-1 focus:ring-[#FDCD1A] transition-colors"
+                placeholder="hsebridge"
+                data-testid="facebook-input"
               />
             </div>
           </div>
+        </section>
+
+        {/* WhatsApp Messages Section */}
+        <section className="rounded-2xl border border-slate-700 bg-slate-900/50 p-6">
+          <h2 className="mb-4 text-lg font-semibold text-white flex items-center gap-2">
+            <SettingsIcon className="w-5 h-5 text-[#FDCD1A]" />
+            {locale === "ar" ? "رسائل WhatsApp الافتراضية" : "Messages WhatsApp par défaut"}
+          </h2>
+          <div className="grid gap-4 md:grid-cols-2">
+            <div>
+              <label htmlFor="whatsappMessageFr" className="block mb-1 text-sm font-medium text-slate-300">
+                {locale === "ar" ? "رسالة بالفرنسية" : "Message en français"} <span className="text-red-500">*</span>
+              </label>
+              <textarea
+                id="whatsappMessageFr"
+                name="whatsappMessageFr"
+                value={formData.whatsappMessageFr}
+                onChange={(e) => handleChange("whatsappMessageFr", e.target.value)}
+                rows={3}
+                className="w-full rounded-xl border border-slate-600 px-4 py-3 bg-slate-800 text-white placeholder-slate-500 focus:border-[#FDCD1A] focus:outline-none focus:ring-1 focus:ring-[#FDCD1A] transition-colors resize-none"
+                required
+                data-testid="whatsapp-message-fr-input"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="whatsappMessageAr" className="block mb-1 text-sm font-medium text-slate-300">
+                {locale === "ar" ? "رسالة بالعربية" : "Message en arabe"} <span className="text-red-500">*</span>
+              </label>
+              <textarea
+                id="whatsappMessageAr"
+                name="whatsappMessageAr"
+                value={formData.whatsappMessageAr}
+                onChange={(e) => handleChange("whatsappMessageAr", e.target.value)}
+                rows={3}
+                className="w-full rounded-xl border border-slate-600 px-4 py-3 bg-slate-800 text-white placeholder-slate-500 focus:border-[#FDCD1A] focus:outline-none focus:ring-1 focus:ring-[#FDCD1A] transition-colors resize-none"
+                dir="rtl"
+                required
+                data-testid="whatsapp-message-ar-input"
+              />
+            </div>
+          </div>
+
+          {/* Live Preview */}
+          {whatsappPreviewUrl && (
+            <div className="mt-4 p-4 rounded-xl bg-slate-800/50 border border-slate-700">
+              <p className="text-xs font-semibold text-slate-400 mb-2">
+                {locale === "ar" ? "معاينة رابط WhatsApp:" : "Aperçu du lien WhatsApp :"}
+              </p>
+              <a
+                href={whatsappPreviewUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm text-[#FDCD1A] hover:text-[#e5b917] break-all"
+                data-testid="whatsapp-preview-link"
+              >
+                {whatsappPreviewUrl}
+              </a>
+            </div>
+          )}
         </section>
 
         {/* Save Button */}
@@ -293,16 +390,17 @@ export default function AdminSettingsPage() {
             type="submit"
             disabled={saving}
             className="flex items-center gap-2 rounded-xl bg-[#073022] px-6 py-3 text-white font-medium hover:bg-[#094530] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            data-testid="save-settings-btn"
           >
             {saving ? (
               <>
                 <LoaderIcon className="w-5 h-5 animate-spin" />
-                <span>{t.admin.saving}</span>
+                <span>{locale === "ar" ? "جاري الحفظ..." : "Enregistrement..."}</span>
               </>
             ) : (
               <>
                 <CheckCircleIcon className="w-5 h-5" />
-                <span>{t.common.save}</span>
+                <span>{locale === "ar" ? "حفظ" : "Enregistrer"}</span>
               </>
             )}
           </button>
@@ -313,7 +411,7 @@ export default function AdminSettingsPage() {
       {settings && (
         <div className="mt-6 text-sm text-slate-500 text-center">
           <p>
-            {t.admin.lastUpdated}:{' '}
+            {locale === "ar" ? "آخر تحديث:" : "Dernière mise à jour :"}{" "}
             {new Date(settings.updatedAt).toLocaleDateString(locale === "ar" ? "ar-MA" : "fr-FR", {
               year: "numeric",
               month: "long",
