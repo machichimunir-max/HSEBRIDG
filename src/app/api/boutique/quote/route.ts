@@ -68,7 +68,7 @@ export async function POST(req: NextRequest) {
     });
 
     // Notify admin (fire-and-forget)
-    const adminEmail = process.env.ADMIN_EMAIL || "admin@hsebridge.ma";
+    const adminEmail = process.env.ADMIN_EMAIL || "admin@qhsebridge.com";
     void sendEmail(quoteReceivedEmail(adminEmail, fullName, category, message));
 
     return NextResponse.json({

@@ -15,8 +15,10 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const SITE_URL = process.env.NEXT_PUBLIC_APP_URL || "https://qhsebridge.com";
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://hsebridge.ma"),
+  metadataBase: new URL(SITE_URL),
   title: "HSE BRIDGE | Solutions HSE pour des projets durables",
   description: "Plateforme complète HSE : Formations professionnelles certifiantes, Vente d'équipements EPI/EPC de qualité, et Recrutement de talents HSE qualifiés au Maroc et à l'international.",
   keywords: [
@@ -44,7 +46,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "HSE BRIDGE | Solutions HSE pour des projets durables",
     description: "Formation HSE certifiante, Vente EPI/EPC de qualité, Recrutement de spécialistes HSE. Votre partenaire sécurité pour tous vos projets.",
-    url: "https://hsebridge.ma",
+    url: SITE_URL,
     siteName: "HSE BRIDGE",
     images: [
       {

@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
     });
 
     // Notify admin
-    const adminEmail = process.env.ADMIN_EMAIL || "admin@hsebridge.ma";
+    const adminEmail = process.env.ADMIN_EMAIL || "admin@qhsebridge.com";
     void sendEmail(employerRequestEmail(adminEmail, company, description || positionNeeded));
 
     return NextResponse.json({

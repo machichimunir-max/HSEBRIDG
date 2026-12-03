@@ -48,7 +48,7 @@ export async function POST(req: NextRequest) {
       });
 
       // Notify admin only for new candidates
-      const adminEmail = process.env.ADMIN_EMAIL || "admin@hsebridge.ma";
+      const adminEmail = process.env.ADMIN_EMAIL || "admin@qhsebridge.com";
       void sendEmail(candidateReceivedEmail(adminEmail, fullName, domain));
     }
 

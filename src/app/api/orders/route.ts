@@ -117,7 +117,7 @@ export async function POST(request: NextRequest) {
   });
 
   void sendEmail({
-    to: customerEmail || "no-reply@hsebridge.ma",
+    to: customerEmail || "no-reply@qhsebridge.com",
     subject: `Commande ${order.publicToken.slice(0, 8).toUpperCase()}`,
     text: `Votre commande est enregistrée. Total: ${total.toFixed(2)} MAD.`,
   });

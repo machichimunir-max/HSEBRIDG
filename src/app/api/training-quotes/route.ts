@@ -75,7 +75,7 @@ export async function POST(request: NextRequest) {
     },
   });
 
-  const adminEmail = process.env.ADMIN_EMAIL || "admin@hsebridge.ma";
+  const adminEmail = process.env.ADMIN_EMAIL || "admin@qhsebridge.com";
   void sendEmail(trainingQuoteReceivedEmail(adminEmail, companyName, contactName, courseTitle));
 
   return NextResponse.json({

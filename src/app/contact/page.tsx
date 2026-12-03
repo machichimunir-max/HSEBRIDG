@@ -27,10 +27,10 @@ export default function ContactPage() {
     setSubmitted(true);
   };
 
-  const phone = settings?.phoneDisplay || "+212 6 00 00 00 00";
-  const email = settings?.contactEmail || "contact@hsebridge.ma";
+  const phone = settings?.phoneDisplay || "+212 (0)7 08 78 74 88";
+  const email = settings?.contactEmail || "hsebridge0@gmail.com";
   const address = "Casablanca, Maroc";
-  const whatsappNumber = settings?.whatsappNumber || "212600000000";
+  const whatsappNumber = settings?.whatsappNumber || "212708787488";
 
   return (
     <div className="min-h-screen bg-[#FFFFFF] text-[#0A0A0A] flex flex-col justify-between">

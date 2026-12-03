@@ -17,7 +17,7 @@ const transporter =
       })
     : null;
 
-const DEFAULT_FROM = process.env.SMTP_FROM || "HSE BRIDGE <no-reply@hsebridge.ma>";
+const DEFAULT_FROM = process.env.SMTP_FROM || "HSE BRIDGE <no-reply@qhsebridge.com>";
 
 export interface EmailOptions {
   to: string;

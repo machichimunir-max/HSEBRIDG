@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useI18n } from "@/lib/i18n/I18nContext";
+import { useSettings } from "@/components/public/SettingsProvider";
 import { PublicHeader } from "@/components/public/PublicHeader";
 import { PublicFooter } from "@/components/public/PublicFooter";
 import { WhatsAppButton } from "@/components/public/WhatsAppButton";
@@ -28,6 +29,7 @@ interface BoutiquePageClientProps {
 
 export function BoutiquePageClient({ categories }: BoutiquePageClientProps) {
   const { t, locale, isRtl } = useI18n();
+  const { settings } = useSettings();
   const [quoteForm, setQuoteForm] = useState({
     fullName: "",
     company: "",
@@ -257,7 +259,7 @@ export function BoutiquePageClient({ categories }: BoutiquePageClientProps) {
                       </a>
                     )}
                     <a
-                      href={`https://wa.me/212600000000?text=${encodeURIComponent(
+                      href={`https://wa.me/${settings?.whatsappNumber || "212708787488"}?text=${encodeURIComponent(
                         `Bonjour HSE BRIDGE, je souhaite un devis ou catalogue pour la catégorie : ${catTitle}.`
                       )}`}
                       target="_blank"

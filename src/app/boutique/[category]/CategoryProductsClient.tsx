@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useI18n } from "@/lib/i18n/I18nContext";
+import { useSettings } from "@/components/public/SettingsProvider";
 import { PublicHeader } from "@/components/public/PublicHeader";
 import { PublicFooter } from "@/components/public/PublicFooter";
 import { WhatsAppButton } from "@/components/public/WhatsAppButton";
@@ -43,6 +44,7 @@ interface CategoryProductsClientProps {
 
 export function CategoryProductsClient({ category }: CategoryProductsClientProps) {
   const { t, locale, isRtl } = useI18n();
+  const { settings } = useSettings();
   const [stockFilter, setStockFilter] = useState<string>("all");
 
   const title = locale === "ar" ? category.titleAr : category.titleFr;
@@ -253,7 +255,7 @@ export function CategoryProductsClient({ category }: CategoryProductsClientProps
                               {locale === "ar" ? "التفاصيل" : "Détails"}
                             </Link>
                             <a
-                              href={`https://wa.me/212600000000?text=${encodeURIComponent(
+                              href={`https://wa.me/${settings?.whatsappNumber || "212708787488"}?text=${encodeURIComponent(
                                 `Bonjour HSE BRIDGE, je suis intéressé par : ${product.titleFr}${product.price ? ` (${product.price} MAD)` : ''}`
                               )}`}
                               target="_blank"
