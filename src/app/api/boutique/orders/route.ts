@@ -45,7 +45,7 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      const unitPrice = product.price || 0;
+      const unitPrice = product.price ? Number(product.price) : 0;
       const lineTotal = unitPrice * (item.quantity || 1);
       subtotal += lineTotal;
 
