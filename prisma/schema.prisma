@@ -573,6 +573,25 @@ model SiteSettings {
   @@map("site_settings")
 }
 
+model ContentBlock {
+  id            String   @id @default(cuid())
+  key           String   @unique
+  type          String   // hero, stats, benefits, cta, pillar
+  titleFr       String?
+  titleAr       String?
+  bodyFr        String?
+  bodyAr        String?
+  items         Json?    // Array of items for lists (benefits, etc)
+  metadata      Json?    // Optional stats (candidatesCount, satisfactionRate)
+  isVisible     Boolean  @default(true)
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([isVisible, sortOrder])
+  @@map("content_blocks")
+}
+
 model Product {
   id              String           @id @default(cuid())
   categoryId      String
