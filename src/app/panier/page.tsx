@@ -43,12 +43,19 @@ export default function CartPage() {
   useEffect(() => { void load(); }, []);
 
   const updateQuantity = async (itemId: string, quantity: number) => {
-    const response = await fetch("/api/cart", {
+    // Optimistic update - no page reload
+    setItems((current) =>
+      current.map((item) =>
+        item.id === itemId ? { ...item, quantity } : item
+      )
+    );
+
+    await fetch("/api/cart", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ itemId, quantity }),
     });
-    if (response.ok) await load();
+    // No load() - server will confirm on next interaction
   };
 
   const removeItem = async (itemId: string) => {
@@ -141,19 +148,22 @@ export default function CartPage() {
               {items.map((item) => {
                 const title = locale === "ar" ? item.product.titleAr : item.product.titleFr;
                 const price = Number(item.product.priceIndividual ?? item.product.price ?? 0);
+                const hasPrice = price > 0;
                 return (
                   <article key={item.id} className="flex gap-4 rounded-2xl border border-slate-200 bg-white p-4" data-testid={`cart-item-${item.id}`}>
                     {item.product.images[0] && <img src={item.product.images[0]} alt="" className="h-24 w-24 rounded-xl object-cover" />}
                     <div className="flex flex-1 flex-col justify-between">
                       <Link href={`/boutique/produit/${item.product.slug}`} className="font-bold text-[#073022]">{title}</Link>
-                      <p className="text-sm text-slate-500">{price.toLocaleString()} MAD</p>
+                      <p className="text-sm text-slate-500">
+                        {hasPrice ? `${price.toLocaleString()} MAD` : (locale === "ar" ? "عند الطلب" : "Sur devis")}
+                      </p>
                       <div className="mt-3 flex items-center gap-3">
                         <input
                           type="number"
                           min="1"
                           value={item.quantity}
                           onChange={(event) => void updateQuantity(item.id, Number(event.target.value))}
-                          className="w-20 rounded-lg border border-slate-300 px-3 py-2"
+                          className="input-public w-20"
                           data-testid={`cart-quantity-${item.id}`}
                         />
                         <button onClick={() => void removeItem(item.id)} className="text-sm text-rose-600" data-testid={`cart-remove-${item.id}`}>
@@ -182,14 +192,14 @@ export default function CartPage() {
           {buyerType === "COMPANY" && (
             <form onSubmit={submitCompanyQuote} className="mt-6 grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 sm:grid-cols-2" data-testid="company-quote-cart-form">
               <input name="website" autoComplete="off" tabIndex={-1} className="hidden" aria-hidden="true" />
-              <input name="companyName" required placeholder={locale === "ar" ? "اسم الشركة" : "Nom de l'entreprise"} className="rounded-lg border border-slate-300 p-3" data-testid="quote-company-name" />
-              <input name="ice" placeholder="ICE" className="rounded-lg border border-slate-300 p-3" data-testid="quote-ice" />
-              <input name="contactName" required placeholder={locale === "ar" ? "جهة الاتصال" : "Nom du contact"} className="rounded-lg border border-slate-300 p-3" data-testid="quote-contact-name" />
-              <input name="phone" required placeholder={locale === "ar" ? "الهاتف" : "Téléphone"} className="rounded-lg border border-slate-300 p-3" data-testid="quote-phone" />
-              <input name="email" type="email" required placeholder={locale === "ar" ? "البريد الإلكتروني" : "Email"} className="rounded-lg border border-slate-300 p-3" data-testid="quote-email" />
-              <input name="city" required placeholder={locale === "ar" ? "المدينة" : "Ville"} className="rounded-lg border border-slate-300 p-3" data-testid="quote-city" />
-              <textarea name="deliveryNeeds" rows={3} placeholder={locale === "ar" ? "احتياجات التسليم" : "Besoins de livraison"} className="rounded-lg border border-slate-300 p-3 sm:col-span-2" data-testid="quote-delivery-needs" />
-              <textarea name="message" rows={3} placeholder={locale === "ar" ? "الرسالة" : "Message"} className="rounded-lg border border-slate-300 p-3 sm:col-span-2" data-testid="quote-message" />
+              <input name="companyName" required placeholder={locale === "ar" ? "اسم الشركة" : "Nom de l'entreprise"} className="input-public" data-testid="quote-company-name" />
+              <input name="ice" placeholder="ICE" className="input-public" data-testid="quote-ice" />
+              <input name="contactName" required placeholder={locale === "ar" ? "جهة الاتصال" : "Nom du contact"} className="input-public" data-testid="quote-contact-name" />
+              <input name="phone" required placeholder={locale === "ar" ? "الهاتف" : "Téléphone"} className="input-public" data-testid="quote-phone" />
+              <input name="email" type="email" required placeholder={locale === "ar" ? "البريد الإلكتروني" : "Email"} className="input-public" data-testid="quote-email" />
+              <input name="city" required placeholder={locale === "ar" ? "المدينة" : "Ville"} className="input-public" data-testid="quote-city" />
+              <textarea name="deliveryNeeds" rows={3} placeholder={locale === "ar" ? "احتياجات التسليم" : "Besoins de livraison"} className="input-public sm:col-span-2" data-testid="quote-delivery-needs" />
+              <textarea name="message" rows={3} placeholder={locale === "ar" ? "الرسالة" : "Message"} className="input-public sm:col-span-2" data-testid="quote-message" />
               {quoteSuccess && <p className="text-emerald-700 sm:col-span-2" data-testid="quote-cart-success">{locale === "ar" ? "تم إرسال طلب عرض السعر" : "Demande de devis envoyée"}</p>}
               <button type="submit" disabled={quoteSubmitting} className="rounded-full bg-[#FDCD1A] px-5 py-3 text-sm font-bold text-[#0A0A0A] sm:col-span-2" data-testid="quote-cart-submit">
                 {quoteSubmitting ? (locale === "ar" ? "جارٍ الإرسال..." : "Envoi...") : (locale === "ar" ? "طلب عرض سعر" : "Demander un devis")}

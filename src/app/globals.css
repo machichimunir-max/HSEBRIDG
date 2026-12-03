@@ -121,3 +121,45 @@ select {
   margin-left: auto;
   margin-right: 0;
 }
+
+/* Public form inputs - readable text on white background */
+@layer components {
+  .input-public {
+    color: #0f172a;
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.5rem;
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .input-public::placeholder {
+    color: #64748b;
+  }
+
+  .input-public:focus {
+    outline: none;
+    border-color: #073022;
+    box-shadow: 0 0 0 3px rgba(7, 48, 34, 0.1);
+  }
+}
+
+/* Fix: inputs on public pages (white background) must have dark text */
+.bg-white input:not([type="checkbox"]):not([type="radio"]):not(.input-public),
+.bg-slate-50 input:not([type="checkbox"]):not([type="radio"]):not(.input-public),
+.bg-white textarea:not(.input-public),
+.bg-slate-50 textarea:not(.input-public),
+.bg-white select:not(.input-public),
+.bg-slate-50 select:not(.input-public) {
+  color: #0f172a;
+  background-color: #ffffff;
+}
+
+.bg-white input::placeholder,
+.bg-slate-50 input::placeholder,
+.bg-white textarea::placeholder,
+.bg-slate-50 textarea::placeholder {
+  color: #64748b;
+}
