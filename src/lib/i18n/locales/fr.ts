@@ -403,6 +403,7 @@ export const fr: Translations = {
     sidebarTrainingQuotes: "Demandes de devis",
     sidebarOrders: "Commandes",
     sidebarHomepage: "Page d'accueil",
+    sidebarContent: "Contenu du site",
     sidebarUsers: "Utilisateurs",
     sidebarSettings: "Paramètres",
     sidebarBoutique: "Boutique",

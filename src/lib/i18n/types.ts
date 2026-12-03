@@ -260,6 +260,7 @@ export interface Translations {
     sidebarTrainingQuotes: string;
     sidebarOrders: string;
     sidebarHomepage: string;
+    sidebarContent: string;
     sidebarUsers: string;
     sidebarSettings: string;
     sidebarBoutique: string;

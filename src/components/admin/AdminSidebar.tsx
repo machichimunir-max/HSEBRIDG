@@ -72,6 +72,7 @@ export function AdminSidebar() {
     },
     { href: "/admin/users", label: t.admin.sidebarUsers, keyLabel: "Utilisateurs", icon: <UsersIcon className="w-5 h-5" /> },
     { href: "/admin/homepage", label: t.admin.sidebarHomepage, keyLabel: "Homepage", icon: <SettingsIcon className="w-5 h-5" /> },
+    { href: "/admin/content", label: t.admin.sidebarContent || "Contenu", keyLabel: "Contenu", icon: <SettingsIcon className="w-5 h-5" /> },
     { href: "/admin/settings", label: t.admin.sidebarSettings, keyLabel: "Paramètres", icon: <SettingsIcon className="w-5 h-5" /> },
   ];
 

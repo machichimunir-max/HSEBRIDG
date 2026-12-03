@@ -403,6 +403,7 @@ export const ar: Translations = {
     sidebarTrainingQuotes: "طلبات عروض التكوين",
     sidebarOrders: "الطلبات",
     sidebarHomepage: "الصفحة الرئيسية",
+    sidebarContent: "محتوى الموقع",
     sidebarUsers: "المستخدمون",
     sidebarSettings: "الإعدادات",
     sidebarBoutique: "المتجر",
