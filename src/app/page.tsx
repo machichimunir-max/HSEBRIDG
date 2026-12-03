@@ -9,12 +9,30 @@ import { PublicFooter } from "@/components/public/PublicFooter";
 import { WhatsAppButton } from "@/components/public/WhatsAppButton";
 import { FormationIcon, BoutiqueIcon, RecrutementIcon, SafetyShieldIcon } from "@/components/icons/HseIcons";
 
+interface ContentBlock {
+  key: string;
+  type: string;
+  titleFr: string | null;
+  titleAr: string | null;
+  bodyFr: string | null;
+  bodyAr: string | null;
+  items: { fr: string[]; ar: string[] } | null;
+  metadata: Record<string, string | null> | null;
+  isVisible: boolean;
+}
+
+interface ContentBlocksResponse {
+  blocks: Record<string, ContentBlock>;
+  computed: { formationsCount: number; productsCount: number };
+}
+
 export default function HomePage() {
   const { t, isRtl } = useI18n();
   const [homepage, setHomepage] = useState<{
     sections: Array<{ slug: string; titleFr: string; titleAr: string; href: string; audience: "INDIVIDUAL" | "COMPANY" | "BOTH" }>;
     hseHighlight: { slug: string; title: string; durationWeeks: number | null; totalHours: number | null; certificateCount: number } | null;
   }>({ sections: [], hseHighlight: null });
+  const [contentBlocks, setContentBlocks] = useState<ContentBlocksResponse | null>(null);
 
   useEffect(() => {
     fetch("/api/public/homepage")
@@ -22,6 +40,32 @@ export default function HomePage() {
       .then((data) => { if (data) setHomepage(data); })
       .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    fetch("/api/content/blocks")
+      .then((response) => response.ok ? response.json() : null)
+      .then((data) => { if (data) setContentBlocks(data); })
+      .catch(() => {});
+  }, []);
+
+  // Helper to get localized content from block
+  const getBlockTitle = (block: ContentBlock | undefined) =>
+    block ? (isRtl ? block.titleAr : block.titleFr) : null;
+  const getBlockBody = (block: ContentBlock | undefined) =>
+    block ? (isRtl ? block.bodyAr : block.bodyFr) : null;
+  const getBlockItems = (block: ContentBlock | undefined) =>
+    block?.items ? (isRtl ? block.items.ar : block.items.fr) : [];
+  const getBlockMeta = (block: ContentBlock | undefined, key: string) =>
+    block?.metadata?.[key] || null;
+
+  // Content blocks
+  const heroBlock = contentBlocks?.blocks?.["home-hero"];
+  const statsBlock = contentBlocks?.blocks?.["home-stats"];
+  const pillarsIntroBlock = contentBlocks?.blocks?.["home-pillars-intro"];
+  const formationBenefitsBlock = contentBlocks?.blocks?.["pillar-formation-benefits"];
+  const boutiqueBenefitsBlock = contentBlocks?.blocks?.["pillar-boutique-benefits"];
+  const recrutementBenefitsBlock = contentBlocks?.blocks?.["pillar-recrutement-benefits"];
+  const ctaBlock = contentBlocks?.blocks?.["home-cta-final"];
 
   return (
     <div className="min-h-screen bg-[#FFFFFF] text-[#0A0A0A] flex flex-col justify-between">
@@ -49,11 +93,11 @@ export default function HomePage() {
               </div>
 
               <h1 className="mt-6 text-4xl font-extrabold tracking-tight md:text-5xl lg:text-6xl text-white uppercase leading-tight">
-                {t.home.heroTitle}
+                {getBlockTitle(heroBlock) || t.home.heroTitle}
               </h1>
 
               <p className="mt-6 text-lg text-slate-200 max-w-2xl font-normal leading-relaxed">
-                {t.home.heroSubtitle}
+                {getBlockBody(heroBlock) || t.home.heroSubtitle}
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -193,20 +237,36 @@ export default function HomePage() {
           <div className="mx-auto max-w-7xl">
             <div className="grid grid-cols-2 gap-6 md:grid-cols-4">
               <div className="text-center">
-                <div className="text-4xl font-extrabold text-[#073022]">{t.home.stats.formationsCount}</div>
-                <div className="mt-1 text-sm font-medium text-slate-600">{t.home.stats.formationsLabel}</div>
+                <div className="text-4xl font-extrabold text-[#073022]">
+                  {statsBlock?.metadata?.formationsCount || `${contentBlocks?.computed?.formationsCount || 8}+`}
+                </div>
+                <div className="mt-1 text-sm font-medium text-slate-600">
+                  {getBlockMeta(statsBlock, isRtl ? "formationsLabelAr" : "formationsLabelFr") || t.home.stats.formationsLabel}
+                </div>
               </div>
               <div className="text-center">
-                <div className="text-4xl font-extrabold text-[#073022]">{t.home.stats.productsCount}</div>
-                <div className="mt-1 text-sm font-medium text-slate-600">{t.home.stats.productsLabel}</div>
+                <div className="text-4xl font-extrabold text-[#073022]">
+                  {statsBlock?.metadata?.productsCount || `${contentBlocks?.computed?.productsCount || 10}+`}
+                </div>
+                <div className="mt-1 text-sm font-medium text-slate-600">
+                  {getBlockMeta(statsBlock, isRtl ? "productsLabelAr" : "productsLabelFr") || t.home.stats.productsLabel}
+                </div>
               </div>
               <div className="text-center">
-                <div className="text-4xl font-extrabold text-[#073022]">{t.home.stats.candidatesCount}</div>
-                <div className="mt-1 text-sm font-medium text-slate-600">{t.home.stats.candidatesLabel}</div>
+                <div className="text-4xl font-extrabold text-[#073022]">
+                  {statsBlock?.metadata?.candidatesCount || t.home.stats.candidatesCount}
+                </div>
+                <div className="mt-1 text-sm font-medium text-slate-600">
+                  {getBlockMeta(statsBlock, isRtl ? "candidatesLabelAr" : "candidatesLabelFr") || t.home.stats.candidatesLabel}
+                </div>
               </div>
               <div className="text-center">
-                <div className="text-4xl font-extrabold text-[#073022]">{t.home.stats.satisfactionRate}</div>
-                <div className="mt-1 text-sm font-medium text-slate-600">{t.home.stats.satisfactionLabel}</div>
+                <div className="text-4xl font-extrabold text-[#073022]">
+                  {statsBlock?.metadata?.satisfactionRate || t.home.stats.satisfactionRate}
+                </div>
+                <div className="mt-1 text-sm font-medium text-slate-600">
+                  {getBlockMeta(statsBlock, isRtl ? "satisfactionLabelAr" : "satisfactionLabelFr") || t.home.stats.satisfactionLabel}
+                </div>
               </div>
             </div>
           </div>
@@ -216,13 +276,13 @@ export default function HomePage() {
         <section className="py-20 px-6 max-w-7xl mx-auto">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <span className="inline-flex rounded-full bg-[#073022]/10 px-4 py-1 text-xs font-bold uppercase tracking-wider text-[#073022]">
-              Nos 3 Métiers
+              {getBlockMeta(pillarsIntroBlock, isRtl ? "badgeAr" : "badgeFr") || "Nos 3 Métiers"}
             </span>
             <h2 className="mt-4 text-3xl font-extrabold text-[#0A0A0A] sm:text-4xl uppercase">
-              3 Pôles d'Expertise Dédiés à Votre Sécurité
+              {getBlockTitle(pillarsIntroBlock) || "3 Pôles d'Expertise Dédiés à Votre Sécurité"}
             </h2>
             <p className="mt-4 text-base text-slate-600">
-              HSE BRIDGE rassemble la formation certifiante, l'équipement professionnel et le recrutement de spécialistes sur une plateforme unique.
+              {getBlockBody(pillarsIntroBlock) || "HSE BRIDGE rassemble la formation certifiante, l'équipement professionnel et le recrutement de spécialistes sur une plateforme unique."}
             </p>
           </div>
 
@@ -338,17 +398,17 @@ export default function HomePage() {
         <section className="bg-[#073022] py-16 px-6 text-white text-center">
           <div className="max-w-4xl mx-auto">
             <h2 className="text-3xl font-extrabold uppercase tracking-tight sm:text-4xl text-[#FDCD1A]">
-              {t.home.contactCtaTitle}
+              {getBlockTitle(ctaBlock) || t.home.contactCtaTitle}
             </h2>
             <p className="mt-4 text-base text-slate-200 max-w-2xl mx-auto">
-              {t.home.contactCtaSubtitle}
+              {getBlockBody(ctaBlock) || t.home.contactCtaSubtitle}
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-4">
               <Link
-                href="/contact"
+                href={getBlockMeta(ctaBlock, "buttonUrl") || "/contact"}
                 className="rounded-full bg-[#FDCD1A] px-8 py-3.5 text-base font-bold text-[#0A0A0A] shadow-lg hover:bg-[#e5b917] transition-all transform hover:-translate-y-0.5"
               >
-                {t.home.contactCtaButton}
+                {getBlockMeta(ctaBlock, isRtl ? "buttonTextAr" : "buttonTextFr") || t.home.contactCtaButton}
               </Link>
               <WhatsAppButton message="Bonjour HSE BRIDGE, je souhaite un devis ou des renseignements." />
             </div>
