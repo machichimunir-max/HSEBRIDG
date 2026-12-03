@@ -1,14 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { PrismaClient } from '@prisma/client';
-import { getCurrentUser } from '@/lib/auth';
+import { getCurrentUser } from '@/lib/session';
+import { requireRole } from '@/lib/authorization';
 
 const prisma = new PrismaClient();
 
 // GET /api/admin/boutique/categories - List all categories
 export async function GET(req: NextRequest) {
   try {
-    const user = await getCurrentUser(req);
-    if (!user || user.role !== 'ADMIN') {
+    const user = await getCurrentUser();
+    if (!user || !requireRole('ADMIN', user)) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
@@ -29,8 +30,8 @@ export async function GET(req: NextRequest) {
 // POST /api/admin/boutique/categories - Create category
 export async function POST(req: NextRequest) {
   try {
-    const user = await getCurrentUser(req);
-    if (!user || user.role !== 'ADMIN') {
+    const user = await getCurrentUser();
+    if (!user || !requireRole('ADMIN', user)) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
@@ -84,8 +85,8 @@ export async function POST(req: NextRequest) {
 // PUT /api/admin/boutique/categories/[id] - Update category
 export async function PUT(req: NextRequest) {
   try {
-    const user = await getCurrentUser(req);
-    if (!user || user.role !== 'ADMIN') {
+    const user = await getCurrentUser();
+    if (!user || !requireRole('ADMIN', user)) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
@@ -136,8 +137,8 @@ export async function PUT(req: NextRequest) {
 // DELETE /api/admin/boutique/categories/[id] - Delete category
 export async function DELETE(req: NextRequest) {
   try {
-    const user = await getCurrentUser(req);
-    if (!user || user.role !== 'ADMIN') {
+    const user = await getCurrentUser();
+    if (!user || !requireRole('ADMIN', user)) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 

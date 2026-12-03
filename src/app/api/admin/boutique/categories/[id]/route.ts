@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { PrismaClient } from '@prisma/client';
-import { getCurrentUser } from '@/lib/auth';
+import { getCurrentUser } from '@/lib/session';
+import { requireRole } from '@/lib/authorization';
 
 const prisma = new PrismaClient();
 
@@ -10,8 +11,8 @@ export async function GET(
   { params }: { params: { id: string } }
 ) {
   try {
-    const user = await getCurrentUser(req);
-    if (!user || user.role !== 'ADMIN') {
+    const user = await getCurrentUser();
+    if (!user || !requireRole('ADMIN', user)) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
@@ -39,8 +40,8 @@ export async function PUT(
   { params }: { params: { id: string } }
 ) {
   try {
-    const user = await getCurrentUser(req);
-    if (!user || user.role !== 'ADMIN') {
+    const user = await getCurrentUser();
+    if (!user || !requireRole('ADMIN', user)) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
@@ -87,8 +88,8 @@ export async function DELETE(
   { params }: { params: { id: string } }
 ) {
   try {
-    const user = await getCurrentUser(req);
-    if (!user || user.role !== 'ADMIN') {
+    const user = await getCurrentUser();
+    if (!user || !requireRole('ADMIN', user)) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
