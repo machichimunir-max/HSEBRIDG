@@ -171,7 +171,7 @@ async function main() {
     console.log(`   • Prix moyen: ${productStats._avg.price?.toFixed(2)} DH`);
     console.log(`   • Stock moyen: ${Math.round(productStats._avg.stock || 0)} unités`);
     console.log(`   • Stock total: ${productStats._sum.stock || 0} unités`);
-    console.log(`   • Valeur totale: ${((productStats._sum.price || 0) * (productStats._sum.stock || 0)).toFixed(0)} DH`);
+    console.log(`   • Valeur totale: ${(Number(productStats._sum.price || 0) * Number(productStats._sum.stock || 0)).toFixed(0)} DH`);
 
     console.log('\n📦 Distribution par catégorie:');
     for (const cat of categoryStats) {

@@ -1,6 +1,5 @@
 {
   "buildCommand": "prisma generate && next build",
   "outputDirectory": ".next",
-  "framework": "nextjs",
-  "nodejs": "26.x"
+  "framework": "nextjs"
 }

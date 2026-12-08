@@ -238,7 +238,7 @@ async function seedCompleteBoutique() {
         // Update stats
         stats.totalPrice += pricingConfig.price || 0;
         stats.totalStock += pricingConfig.stock || 0;
-        stats.priceDistribution[pricingConfig.salesMode]++;
+        stats.priceDistribution[pricingConfig.salesMode.toLowerCase() as 'cart' | 'quote' | 'both']++;
 
         // Check if product exists by slug
         const existing = await prisma.product.findUnique({
