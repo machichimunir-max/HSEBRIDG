@@ -338,7 +338,7 @@ async function seedCompleteBoutique() {
     });
 
     for (const stat of inventoryStats) {
-      const avgPrice = stat._sum.price ? (stat._sum.price / stat._count).toFixed(2) : '0.00';
+      const avgPrice = stat._sum.price ? (Number(stat._sum.price) / stat._count).toFixed(2) : '0.00';
       const totalInventoryValue = stat._sum.stock ? (Number(stat._sum.stock) * Number(avgPrice)).toFixed(2) : '0.00';
       console.log(`  ${stat.salesMode.padEnd(6)} | Produits: ${stat._count} | Stock: ${stat._sum.stock || 0} | Valeur: ${totalInventoryValue} DH`);
     }
