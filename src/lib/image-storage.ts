@@ -41,7 +41,7 @@ class LocalImageStorage implements ImageStorage {
     await fs.mkdir(folderPath, { recursive: true });
 
     // Write file
-    const filePath = path.join(folderPath, filename);
+    const filePath = path.join(/*turbopackIgnore: true*/ folderPath, filename);
     await fs.writeFile(filePath, buffer);
 
     return {
