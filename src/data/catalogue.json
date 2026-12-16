@@ -1,0 +1,77 @@
+[
+ {
+  "id": "p008-1",
+  "type": "product",
+  "name": "FENIX",
+  "page": 8,
+  "category": "Protection des pieds",
+  "subcategory": "GAMME HRO",
+  "image": "images/P008_01_FENIX.jpg",
+  "reference": [
+   "P5300 / Marron"
+  ],
+  "characteristics": [
+   "Bottines de sécurité confectionnées en cuir pleine fleur Crazy Horse. Équipées d’une coquille en fibre de verre et d’un intercalaire anti-perforation en Kevlar, elles sont 100 % Metal Free. Un renfort TPU au talon et une protection avant renforcent la stabilité et la sécurité de l’utilisateur. La membrane imperméable assure une étanchéité totale et un confort durable, même en conditions humides. La semelle PU/caoutchouc HRO, résistante à la chaleur jusqu’à 300°C, garantit une adhérence supérieure et une excellente durabilité."
+  ]
+ },
+ {
+  "id": "p008-2",
+  "type": "product",
+  "name": "RIGGER",
+  "page": 8,
+  "category": "Protection des pieds",
+  "subcategory": "GAMME HRO",
+  "image": "images/P008_02_RIGGER.jpg",
+  "reference": [
+   "P5400 / Marron"
+  ],
+  "characteristics": [
+   "Bottes de sécurité montantes sans lacets confectionnées en cuir pleine fleur Crazy Horse. Équipées d’une coquille en fibre de verre et d’un intercalaire anti-perforation en Kevlar, elles sont 100 % Metal Free. Sa doublure intégrant une membrane imperméable garantie un confort durable, même en environnements humides. Un renfort TPU au talon assure une stabilité renforcée, tandis que la semelle PU/caoutchouc HRO, résistante à la chaleur jusqu’à 300°C, offre adhérence, résistance et longévité exceptionnelles."
+  ]
+ },
+ {
+  "id": "p009-3",
+  "type": "product",
+  "name": "STELVIO",
+  "page": 9,
+  "category": "Protection des pieds",
+  "subcategory": "GAMME HRO",
+  "image": "images/P009_01_STELVIO.jpg",
+  "reference": [
+   "80087-01L / Marron"
+  ],
+  "characteristics": [
+   "Bottines de sécurité en cuir nubuck hydrofuge, dotées d’un embout composite Fibercap et d’un intercalaire anti- perforation non métallique. La doublure respirante 3D Air Circulation assure un confort optimal, tandis que la semelle Vibram PU/caoutchouc HRO résistante à 300°C garantit une adhérence exceptionnelle, même sur sols difficiles. Offrant une protection thermique complète et un bout renforcé contre l’usure, elles sont idéales pour les environnements industriels lourds."
+  ]
+ },
+ {
+  "id": "p009-4",
+  "type": "product",
+  "name": "WHEELS",
+  "page": 9,
+  "category": "Protection des pieds",
+  "subcategory": "GAMME HRO",
+  "image": "images/P009_02_WHEELS.jpg",
+  "reference": [
+   "6B06.20 / Noir"
+  ],
+  "characteristics": [
+   "Chaussures de sécurité en cuir nubuck hydrofuge, équipées d’un embout non métallique et d’un intercalaire anti- perforation Q-Flex pour une protection complète tout en restant légères. La doublure respirante Poromax et la membrane imperméable assurent un confort optimal tout au long de la journée. Le système X-Heel renforce la stabilité du talon, tandis que la semelle Michelin en caoutchouc HRO SRC, résistante à 300 °C, garantit une adhérence exceptionnelle et une durabilité maximales."
+  ]
+ },
+ {
+  "id": "p010-5",
+  "type": "product",
+  "name": "SNAKE",
+  "page": 10,
+  "category": "Protection des pieds",
+  "subcategory": "GAMME HRO",
+  "image": "images/P010_01_SNAKE.jpg",
+  "reference": [
+   "P5200 / Noir"
+  ],
+  "characteristics": [
+   "Chaussures de sécurité avec tige en cuir et doublure à tunnel d’air respirante pour un confort optimal. Équipées d’un embout de protection et d’une semelle anti-perforation en acier pour une sécurité maximale. La semelle en PU/Nitrile double densité, résistante à la chaleur jusqu’à 300 °C, assure une excellente adhérence et une longévité accrue."
+  ]
+ }
+]

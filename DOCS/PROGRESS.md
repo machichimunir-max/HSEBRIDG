@@ -16,11 +16,8 @@
 - Slice E: Cart/form UX fixes (readable inputs, optimistic updates, "Sur devis") - commit `71596d2` ✅
 
 **What's new:**
-- `/admin/content` page to edit site content blocks (FR/AR)
-- Marketing stats (candidatesCount, satisfactionRate) admin-editable
-- Form inputs readable on white backgrounds (global CSS fix)
-- Cart quantity updates without page reload
-- Products without price show "Sur devis" instead of "0 MAD"
+- Renamed "Recrutement HSE" to "Conseil HSE" (FR) / "استشارات HSE" (AR) across navigation, footer, homepage, and routes (with redirect).
+- Added complete EPI &amp; EPC products catalogue (`/catalogue`) parsing `catalogue.json` with category filters, search box, responsive product cards, and WhatsApp quote actions.
 
 **Next:** Continue with remaining DYNAMIC_ADMIN_ADDENDUM phases or other priorities.
 

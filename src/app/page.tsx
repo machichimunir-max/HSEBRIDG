@@ -161,7 +161,7 @@ export default function HomePage() {
                   </Link>
 
                   <Link
-                    href="/recrutement"
+                    href="/conseil-hse"
                     className="flex items-start gap-4 rounded-2xl bg-white/5 p-4 border border-white/10 hover:border-[#FDCD1A] transition-colors group block"
                   >
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FDCD1A] text-[#0A0A0A] group-hover:scale-105 transition-transform">

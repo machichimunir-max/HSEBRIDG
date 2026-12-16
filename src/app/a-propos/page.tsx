@@ -167,16 +167,16 @@ export default function AboutPage() {
                 <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#073022] text-[#FDCD1A] mb-4">
                   <RecrutementIcon className="w-6 h-6" />
                 </div>
-                <h3 className="text-lg font-bold text-[#0A0A0A] uppercase">3. Recrutement & Placement</h3>
+                <h3 className="text-lg font-bold text-[#0A0A0A] uppercase">3. Conseil &amp; Accompagnement HSE</h3>
                 <p className="mt-2 text-xs text-slate-600 leading-relaxed">
-                  Connecter les entreprises aux meilleurs profils HSE validés pour des missions temporaires ou des recrutements stratégiques permanents.
+                  Connecter les entreprises aux meilleurs experts HSE validés pour des missions de conseil stratégique et d'accompagnement.
                 </p>
               </div>
               <Link
-                href="/recrutement"
+                href="/conseil-hse"
                 className="mt-6 text-xs font-bold text-[#073022] hover:text-[#D9A51F] flex items-center gap-1"
               >
-                Accéder au recrutement →
+                Accéder au conseil HSE →
               </Link>
             </div>
           </div>

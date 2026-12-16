@@ -62,7 +62,8 @@ export function PublicHeader() {
   const fallbackNavLinks = [
     { href: "/formations", label: t.navigation.formations },
     { href: "/boutique", label: t.navigation.boutique },
-    { href: "/recrutement", label: t.navigation.recrutement },
+    { href: "/catalogue", label: t.navigation.catalog },
+    { href: "/conseil-hse", label: t.navigation.recrutement },
     { href: "/a-propos", label: t.navigation.about },
     { href: "/contact", label: t.navigation.contact },
   ];
