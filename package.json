@@ -11,6 +11,7 @@
     "boutique:import-reference": "node scripts/import-boutique-reference.mjs",
     "boutique:sync-images": "node scripts/sync-boutique-images.mjs",
     "boutique:seed-2026": "npx tsx prisma/seed-boutique-2026.ts",
+    "boutique:import-catalogue": "npx tsx scripts/import-catalogue-db.ts",
     "boutique:seed-catalog": "npx tsx scripts/seed-catalog-products.ts",
     "boutique:seed-complete": "npx tsx scripts/seed-boutique-complete.ts",
     "boutique:fix-images": "npx tsx scripts/verify-images.ts",

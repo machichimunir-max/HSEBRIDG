@@ -21,6 +21,8 @@
 
 **Next:** Continue with remaining DYNAMIC_ADMIN_ADDENDUM phases or other priorities.
 
+**Catalogue 2026 boutique:** Imported 165 catalogue products into 6 editable categories. Existing products are hidden rather than deleted. Product images, references, gammes, catalogue pages and descriptions are stored in Prisma. Re-run with `npm run boutique:import-catalogue`.
+
 ## Rules
 
 - Additive Prisma changes only (`npx prisma db push`)
