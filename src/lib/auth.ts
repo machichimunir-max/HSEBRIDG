@@ -1,5 +1,6 @@
 import bcrypt from "bcryptjs";
 import { randomBytes } from "crypto";
+export { getCurrentUser } from "./session";
 
 export async function hashPassword(password: string) {
   return bcrypt.hash(password, 12);
